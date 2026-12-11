@@ -723,10 +723,32 @@
             <div class="flex justify-between items-center pb-3 mb-3 border-b border-white/10">
                 <div>
                     <h2 id="tituloAutogestionComp" class="font-display text-base font-extrabold text-white">Panel de Complejo</h2>
-                    <p id="subtituloAutogestionHorario" class="text-[11px] text-emerald-400 font-medium">Grilla cronológica por franja horaria</p>
+                    <p id="subtituloAutogestionHorario" class="text-[11px] text-emerald-400 font-medium">Logo y grilla cronológica por franja horaria</p>
                 </div>
                 <button type="button" onclick="cerrarPanelAutogestion()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-white/10">
                     <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- LOGO DEL COMPLEJO DESDE ARCHIVOS LOCALES -->
+            <div class="space-y-2.5 bg-stadium-950/80 p-3.5 rounded-2xl border border-white/10 mb-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Logo del Complejo</h3>
+                    <button type="button" id="btnQuitarLogoAuto" onclick="quitarLogoAutogestion()" class="hidden text-[11px] font-semibold text-rose-400 hover:text-rose-300 underline">
+                        Quitar logo
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 bg-stadium-900 border border-white/10 rounded-xl p-2.5">
+                    <div id="previewAutoLogoBox" class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0 overflow-hidden">
+                        ⚽
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <input type="file" id="autoLogoFile" accept="image/*" onchange="previsualizarLogoAutogestion(this)" class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-emerald-500/20 file:text-emerald-300 hover:file:bg-emerald-500/30 cursor-pointer">
+                        <p class="text-[10px] text-slate-500 mt-1">Elegí una imagen de tu dispositivo (se optimiza sola).</p>
+                    </div>
+                </div>
+                <button type="button" id="btnGuardarLogoAuto" onclick="guardarLogoAutogestion()" class="w-full bg-white/5 hover:bg-white/10 text-emerald-300 border border-emerald-500/30 font-bold py-2 rounded-xl text-xs transition">
+                    Guardar Logo del Complejo
                 </button>
             </div>
 
@@ -1330,6 +1352,84 @@
                 imgEl.src = await comprimirImagenArchivo(file);
             } catch (err) {
                 imgEl.src = LOGO_FALLBACK;
+            }
+        };
+
+        function renderizarPreviewLogoAutogestion(logoUrl, deporte) {
+            const box = document.getElementById('previewAutoLogoBox');
+            const btnQuitar = document.getElementById('btnQuitarLogoAuto');
+            if (!box) return;
+
+            if (logoUrl) {
+                box.className = "w-11 h-11 rounded-xl bg-stadium-950 border border-emerald-500/30 flex items-center justify-center shrink-0 overflow-hidden";
+                box.innerHTML = `<img src="${logoUrl}" alt="Logo complejo" class="w-full h-full object-cover">`;
+                if (btnQuitar) btnQuitar.classList.remove('hidden');
+            } else {
+                const emoji = deporte === 'Padel' ? '🥎' : '⚽';
+                box.className = "w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0 overflow-hidden";
+                box.textContent = emoji;
+                if (btnQuitar) btnQuitar.classList.add('hidden');
+            }
+        }
+
+        window.previsualizarLogoAutogestion = async (inputEl) => {
+            const file = inputEl?.files?.[0];
+            if (!file || !complejoAutogestionadoActual) return;
+            try {
+                const comprimida = await comprimirImagenArchivo(file, 320, 0.72);
+                renderizarPreviewLogoAutogestion(comprimida, complejoAutogestionadoActual.deporte);
+            } catch (err) {
+                alert("❌ " + (err.message || "No se pudo leer la imagen."));
+            }
+        };
+
+        window.guardarLogoAutogestion = async () => {
+            if (!db || !complejoAutogestionadoActual) return alert("Conectando...");
+            const inputEl = document.getElementById('autoLogoFile');
+            const archivo = inputEl?.files?.[0];
+            if (!archivo) {
+                return alert("Seleccioná una imagen desde tus archivos locales primero.");
+            }
+
+            const btn = document.getElementById('btnGuardarLogoAuto');
+            const textoOriginal = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = "Guardando logo...";
+
+            try {
+                const logoComprimido = await comprimirImagenArchivo(archivo, 320, 0.72);
+                await updateDoc(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'admin_complexes', complejoAutogestionadoActual.id),
+                    { logoUrl: logoComprimido }
+                );
+                complejoAutogestionadoActual.logoUrl = logoComprimido;
+                inputEl.value = '';
+                renderizarPreviewLogoAutogestion(logoComprimido, complejoAutogestionadoActual.deporte);
+                renderizarComplejosBotones();
+                alert("✅ Logo del complejo guardado.");
+            } catch (err) {
+                alert("❌ " + (err.message || "No se pudo guardar el logo."));
+            } finally {
+                btn.disabled = false;
+                btn.textContent = textoOriginal;
+            }
+        };
+
+        window.quitarLogoAutogestion = async () => {
+            if (!db || !complejoAutogestionadoActual) return;
+            if (!confirm("¿Quitar el logo y volver a mostrar el ícono por defecto?")) return;
+            try {
+                await updateDoc(
+                    doc(db, 'artifacts', appId, 'public', 'data', 'admin_complexes', complejoAutogestionadoActual.id),
+                    { logoUrl: "" }
+                );
+                complejoAutogestionadoActual.logoUrl = "";
+                const inputEl = document.getElementById('autoLogoFile');
+                if (inputEl) inputEl.value = '';
+                renderizarPreviewLogoAutogestion("", complejoAutogestionadoActual.deporte);
+                renderizarComplejosBotones();
+            } catch (err) {
+                alert("❌ No se pudo quitar el logo.");
             }
         };
 
@@ -2135,12 +2235,15 @@
                 return;
             }
 
-            contenedor.innerHTML = complejosFiltrados.map(comp => `
+            contenedor.innerHTML = complejosFiltrados.map(comp => {
+                const logoHtml = comp.logoUrl
+                    ? `<img src="${comp.logoUrl}" alt="${comp.nombre}" class="w-10 h-10 rounded-xl object-cover border border-emerald-500/25 bg-stadium-950 shrink-0">`
+                    : `<div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0">${comp.deporte === 'Padel' ? '🥎' : '⚽'}</div>`;
+
+                return `
                 <div onclick="abrirPerfilComplejo('${comp.id}')" ondblclick="abrirModalAdminPinComplejo('${comp.id}')" class="card-pro rounded-2xl p-3.5 cursor-pointer group flex items-center justify-between gap-3 select-none" title="Click para ver horarios • Doble click para PIN">
                     <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0">
-                            ${comp.deporte === 'Padel' ? '🥎' : '⚽'}
-                        </div>
+                        ${logoHtml}
                         <div class="min-w-0">
                             <h3 class="font-display text-sm font-extrabold text-white truncate group-hover:text-emerald-400 transition">${comp.nombre}</h3>
                             <p class="text-[11px] text-slate-400 truncate">📍 ${comp.direccion}</p>
@@ -2148,7 +2251,8 @@
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-emerald-400 shrink-0 transition"></i>
                 </div>
-            `).join('');
+            `;
+            }).join('');
 
             lucide.createIcons();
         }
@@ -2268,6 +2372,9 @@
                 diaSeleccionadoAutogestion = hoyStr;
                 cerrarModalAdminPinComplejo();
                 document.getElementById('tituloAutogestionComp').textContent = encontrado.nombre;
+                const autoLogoInput = document.getElementById('autoLogoFile');
+                if (autoLogoInput) autoLogoInput.value = '';
+                renderizarPreviewLogoAutogestion(encontrado.logoUrl, encontrado.deporte);
                 document.getElementById('autoFecha').value = hoyStr;
                 document.getElementById('modalPanelAutogestion').classList.remove('hidden');
                 renderizarTurnosAutogestion();
@@ -2539,6 +2646,7 @@
                 deporte: document.getElementById('adminDeporteComp').value,
                 direccion: document.getElementById('adminDirComp').value.trim(),
                 whatsapp: document.getElementById('adminWspComp').value.trim(),
+                logoUrl: "",
                 creadoEn: serverTimestamp()
             };
             if (nuevo.pin.length !== 4) return alert("El PIN debe tener 4 dígitos.");
@@ -3110,6 +3218,15 @@
                         });
                         onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'admin_complexes'), (snap) => {
                             complejosAdminCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                            if (complejoAutogestionadoActual) {
+                                const actualizado = complejosAdminCache.find(c => c.id === complejoAutogestionadoActual.id);
+                                if (actualizado) {
+                                    complejoAutogestionadoActual = actualizado;
+                                    if (!document.getElementById('modalPanelAutogestion').classList.contains('hidden')) {
+                                        renderizarPreviewLogoAutogestion(actualizado.logoUrl, actualizado.deporte);
+                                    }
+                                }
+                            }
                             renderizarComplejosBotones();
                             if (!document.getElementById('modalAdminPanel').classList.contains('hidden')) renderizarAdminComplejos();
                         });
