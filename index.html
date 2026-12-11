@@ -8,12 +8,22 @@
     <!-- ==================== METADATOS DE COMPARTIR (OPEN GRAPH / WHATSAPP) ==================== -->
     <meta property="og:title" content="Falta Uno SP ⚽ | Comunidad Deportiva Sáenz Peña">
     <meta property="og:description" content="¡Unite a la comunidad deportiva! Encontrá partidos, armá tus convocatorias, revisá canchas libres y pedí para el tercer tiempo. 🏟️🔥">
-    <meta property="og:image" content="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png">
+    <meta property="og:image" content="https://faltaunosp.kanchapro.app/logo.png?v=2">
+    <meta property="og:image:secure_url" content="https://faltaunosp.kanchapro.app/logo.png?v=2">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
     <meta property="og:url" content="https://faltaunosp.kanchapro.app/">
     <meta property="og:type" content="website">
 
+    <!-- Twitter / Tarjetas de enlace -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Falta Uno SP ⚽ | Comunidad Deportiva Sáenz Peña">
+    <meta name="twitter:description" content="¡Unite a la comunidad deportiva! Encontrá partidos, armá tus convocatorias, revisá canchas libres y pedí para el tercer tiempo. 🏟️🔥">
+    <meta name="twitter:image" content="https://faltaunosp.kanchapro.app/logo.png?v=2">
+
     <!-- Configuración PWA e Icono de la App -->
-    <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png">
+    <link rel="apple-touch-icon" href="https://faltaunosp.kanchapro.app/logo.png">
     <meta name="theme-color" content="#050a14">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -258,7 +268,7 @@
             </div>
 
             <div class="bg-stadium-950 border border-white/10 rounded-2xl p-2.5 flex items-center justify-center min-h-[220px] max-h-[55vh] overflow-hidden">
-                <img id="intersticialImagen" src="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png" alt="Publicidad" class="max-h-[48vh] w-auto max-w-full rounded-xl object-contain">
+                <img id="intersticialImagen" src="https://faltaunosp.kanchapro.app/logo.png" alt="Publicidad" class="max-h-[48vh] w-auto max-w-full rounded-xl object-contain">
             </div>
 
             <div class="mt-3.5 flex items-center gap-2">
@@ -291,7 +301,7 @@
                 <!-- Centro: Logo y Título (Doble toque secreto para Administrador General) -->
                 <div class="flex items-center gap-2.5 cursor-pointer select-none min-w-0" ondblclick="abrirModalAdmin()" title="Comunidad Deportiva Sáenz Peña">
                     <div class="relative shrink-0">
-                        <img src="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png" alt="Logo Falta Uno SP" class="w-10 h-10 rounded-xl object-cover ring-1 ring-emerald-500/40 bg-stadium-950">
+                        <img src="https://faltaunosp.kanchapro.app/logo.png" alt="Logo Falta Uno SP" class="w-10 h-10 rounded-xl object-cover ring-1 ring-emerald-500/40 bg-stadium-950">
                         <span id="statusDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#050a14]"></span>
                     </div>
                     <div class="min-w-0">
@@ -566,7 +576,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">Foto o Logo del Local</label>
                     <div class="flex items-center gap-3 bg-stadium-950 border border-white/10 rounded-xl p-2">
-                        <img id="previewPubTtImg" src="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png" alt="Vista previa" class="w-11 h-11 rounded-xl object-cover border border-amber-500/30 shrink-0 bg-stadium-900">
+                        <img id="previewPubTtImg" src="https://faltaunosp.kanchapro.app/logo.png" alt="Vista previa" class="w-11 h-11 rounded-xl object-cover border border-amber-500/30 shrink-0 bg-stadium-900">
                         <div class="min-w-0 flex-1">
                             <input type="file" id="pubTtImgFile" accept="image/*" required onchange="previsualizarArchivoTercerTiempo(this, 'previewPubTtImg')" class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer">
                             <p class="text-[10px] text-slate-500 mt-0.5">Se optimiza automáticamente.</p>
@@ -634,7 +644,7 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">Foto o Logo del Local (opcional)</label>
                     <div class="flex items-center gap-3 bg-stadium-950 border border-white/10 rounded-xl p-2">
-                        <img id="previewEditTtImg" src="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png" alt="Vista previa" class="w-11 h-11 rounded-xl object-cover border border-sky-500/30 shrink-0 bg-stadium-900">
+                        <img id="previewEditTtImg" src="https://faltaunosp.kanchapro.app/logo.png" alt="Vista previa" class="w-11 h-11 rounded-xl object-cover border border-sky-500/30 shrink-0 bg-stadium-900">
                         <input type="file" id="editTtImgFile" accept="image/*" onchange="previsualizarArchivoTercerTiempo(this, 'previewEditTtImg')" class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-500/20 file:text-sky-300 hover:file:bg-sky-500/30 cursor-pointer">
                     </div>
                 </div>
@@ -1057,7 +1067,7 @@
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-300 mb-1">Foto o Logo</label>
                         <div class="flex items-center gap-2.5 bg-stadium-900 border border-white/10 rounded-xl p-2">
-                            <img id="previewAdminTtImg" src="https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png" alt="Vista previa" class="w-10 h-10 rounded-xl object-cover border border-amber-500/30 shrink-0 bg-stadium-950">
+                            <img id="previewAdminTtImg" src="https://faltaunosp.kanchapro.app/logo.png" alt="Vista previa" class="w-10 h-10 rounded-xl object-cover border border-amber-500/30 shrink-0 bg-stadium-950">
                             <input type="file" id="ttImgFile" accept="image/*" required onchange="previsualizarArchivoTercerTiempo(this, 'previewAdminTtImg')" class="block w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30 cursor-pointer">
                         </div>
                     </div>
@@ -1092,7 +1102,7 @@
 
         const NUMERO_ADMIN_WSP = "5493644509472";
         const LINK_MERCADO_PAGO = "https://mpago.la/2uXPnd7";
-        const LOGO_FALLBACK = "https://raw.githubusercontent.com/Kanchapro/FaltaunoSP/refs/heads/main/logo.png";
+        const LOGO_FALLBACK = "https://faltaunosp.kanchapro.app/logo.png";
         const DURACION_72HS_MS = 72 * 60 * 60 * 1000;
         const CLAVE_TEMA = "faltauno_tema";
         const CLAVE_DEVICE_ID = "faltauno_device_id";
@@ -1180,7 +1190,7 @@
         window.compartirAplicacion = async () => {
             const urlApp = (window.location.href && window.location.href.startsWith('http'))
                 ? window.location.href
-                : 'https://faltaunosp.kanchapro.app/';
+                : 'https://faltaunosp.kanchapro.app/?v=2';
             const datosCompartir = {
                 title: 'Falta Uno SP ⚽',
                 text: '¡Unite a Falta Uno SP! Encontrá partidos, canchas libres y promos del 3er tiempo en Sáenz Peña. 🏟️🔥',
