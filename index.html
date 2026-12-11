@@ -762,7 +762,11 @@
                 <button type="submit" class="w-full btn-glow text-slate-950 font-bold py-2 rounded-xl text-xs transition">Generar grilla ⚡</button>
             </form>
 
-            <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Turnos activos</h3>
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Turnos por día</h3>
+                <span id="contadorTurnosAutogestion" class="text-[11px] font-semibold text-emerald-400"></span>
+            </div>
+            <div id="tabsDiasAutogestion" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2"></div>
             <div id="listaTurnosAutogestion" class="space-y-2"></div>
         </div>
     </div>
@@ -1326,6 +1330,31 @@
             return hora * 60 + min;
         }
 
+        function formatearEtiquetaDiaAutogestion(fechaStr) {
+            if (!fechaStr) return 'Sin fecha';
+            const partes = fechaStr.split('-');
+            if (partes.length !== 3) return fechaStr;
+
+            const anio = parseInt(partes[0], 10);
+            const mes = parseInt(partes[1], 10);
+            const dia = parseInt(partes[2], 10);
+
+            const baseHoy = new Date();
+            baseHoy.setHours(0, 0, 0, 0);
+
+            const fechaObj = new Date(anio, mes - 1, dia);
+            fechaObj.setHours(0, 0, 0, 0);
+
+            const diffDias = Math.round((fechaObj - baseHoy) / (1000 * 60 * 60 * 24));
+            const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const corto = `${dia}/${mes}`;
+
+            if (diffDias === 0) return `Hoy (${corto})`;
+            if (diffDias === 1) return `Mañana (${corto})`;
+            if (diffDias === -1) return `Ayer (${corto})`;
+            return `${diasSemana[fechaObj.getDay()]} ${corto}`;
+        }
+
         function obtenerVencimiento72Hs(item) {
             if (typeof item.venceEn === 'number') return item.venceEn;
             if (item.venceEn && typeof item.venceEn.toMillis === 'function') return item.venceEn.toMillis();
@@ -1411,6 +1440,7 @@
         let complejoSeleccionadoModal = null;
         let fechaSeleccionadaModal = '';
         let complejoAutogestionadoActual = null;
+        let diaSeleccionadoAutogestion = 'TODOS';
 
         let indicePub1 = 0, indicePub2 = 0;
         let timerPub1 = null, timerPub2 = null;
@@ -2201,6 +2231,7 @@
             const encontrado = complejosAdminCache.find(c => c.pin === pin);
             if (encontrado) {
                 complejoAutogestionadoActual = encontrado;
+                diaSeleccionadoAutogestion = hoyStr;
                 cerrarModalAdminPinComplejo();
                 document.getElementById('tituloAutogestionComp').textContent = encontrado.nombre;
                 document.getElementById('autoFecha').value = hoyStr;
@@ -2211,6 +2242,15 @@
             }
         };
         window.cerrarPanelAutogestion = () => document.getElementById('modalPanelAutogestion').classList.add('hidden');
+
+        window.seleccionarDiaAutogestion = (fechaKey) => {
+            diaSeleccionadoAutogestion = fechaKey;
+            if (fechaKey && fechaKey !== 'TODOS') {
+                const autoFechaEl = document.getElementById('autoFecha');
+                if (autoFechaEl) autoFechaEl.value = fechaKey;
+            }
+            renderizarTurnosAutogestion();
+        };
 
         window.abrirModalEditarTurnoCancha = (idTurno) => {
             const turno = canchasCache.find(c => c.id === idTurno);
@@ -2240,12 +2280,18 @@
                 precioEditado = '$' + precioEditado;
             }
 
+            const nuevaFecha = document.getElementById('editTurnoFecha').value;
+
             await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'courts', idTurno), {
                 numeroCancha: document.getElementById('editTurnoCancha').value.trim(),
-                fecha: document.getElementById('editTurnoFecha').value,
+                fecha: nuevaFecha,
                 horarios: document.getElementById('editTurnoHorario').value.trim(),
                 precio: precioEditado
             });
+
+            if (diaSeleccionadoAutogestion !== 'TODOS') {
+                diaSeleccionadoAutogestion = nuevaFecha;
+            }
 
             window.cerrarModalEditarTurnoCancha();
             renderizarTurnosAutogestion();
@@ -2284,6 +2330,7 @@
                 await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'courts'), nuevoTurno);
             }
 
+            diaSeleccionadoAutogestion = fecha;
             document.getElementById('autoCancha').value = '';
             document.getElementById('autoPrecio').value = '';
             alert(`✅ ¡Grilla generada (${franjasSeleccionadas.length} turnos)!`);
@@ -2292,17 +2339,81 @@
 
         function renderizarTurnosAutogestion() {
             const contenedor = document.getElementById('listaTurnosAutogestion');
-            if (!complejoAutogestionadoActual) return;
+            const tabsContenedor = document.getElementById('tabsDiasAutogestion');
+            const contadorEl = document.getElementById('contadorTurnosAutogestion');
+            if (!complejoAutogestionadoActual || !contenedor) return;
 
             const misTurnos = canchasCache.filter(c => c.complejo === complejoAutogestionadoActual.nombre);
-            misTurnos.sort((a, b) => obtenerPesoCronologico(a.horarios) - obtenerPesoCronologico(b.horarios));
 
             if (!misTurnos.length) {
+                if (tabsContenedor) tabsContenedor.innerHTML = '';
+                if (contadorEl) contadorEl.textContent = '0 turnos';
                 contenedor.innerHTML = `<p class="text-center py-4 text-xs text-slate-500">Sin turnos generados.</p>`;
                 return;
             }
 
-            contenedor.innerHTML = misTurnos.map(t => {
+            const fechasUnicas = [...new Set(misTurnos.map(t => t.fecha).filter(Boolean))].sort();
+
+            if (diaSeleccionadoAutogestion !== 'TODOS' && !fechasUnicas.includes(diaSeleccionadoAutogestion)) {
+                diaSeleccionadoAutogestion = fechasUnicas.includes(hoyStr) ? hoyStr : fechasUnicas[0];
+            }
+
+            if (tabsContenedor) {
+                const claseActiva = "py-1.5 px-2.5 rounded-xl text-[11px] font-bold bg-emerald-500 text-slate-950 transition shrink-0 flex items-center gap-1.5";
+                const claseInactiva = "py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-stadium-950 text-slate-300 hover:text-white border border-white/10 transition shrink-0 flex items-center gap-1.5";
+
+                const botonesDias = fechasUnicas.map(fechaKey => {
+                    const cantidadDia = misTurnos.filter(t => t.fecha === fechaKey).length;
+                    const esActiva = diaSeleccionadoAutogestion === fechaKey;
+                    const badgeClase = esActiva
+                        ? "bg-slate-950/20 text-slate-950"
+                        : "bg-white/10 text-slate-300";
+                    return `
+                        <button type="button" onclick="seleccionarDiaAutogestion('${fechaKey}')" class="${esActiva ? claseActiva : claseInactiva}">
+                            <span>${formatearEtiquetaDiaAutogestion(fechaKey)}</span>
+                            <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold ${badgeClase}">${cantidadDia}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                const esTodosActivo = diaSeleccionadoAutogestion === 'TODOS';
+                const badgeTodosClase = esTodosActivo
+                    ? "bg-slate-950/20 text-slate-950"
+                    : "bg-white/10 text-slate-300";
+
+                tabsContenedor.innerHTML = `
+                    ${botonesDias}
+                    <button type="button" onclick="seleccionarDiaAutogestion('TODOS')" class="${esTodosActivo ? claseActiva : claseInactiva}">
+                        <span>Todos</span>
+                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold ${badgeTodosClase}">${misTurnos.length}</span>
+                    </button>
+                `;
+            }
+
+            const turnosFiltrados = diaSeleccionadoAutogestion === 'TODOS'
+                ? [...misTurnos]
+                : misTurnos.filter(t => t.fecha === diaSeleccionadoAutogestion);
+
+            turnosFiltrados.sort((a, b) => {
+                if ((a.fecha || '') !== (b.fecha || '')) {
+                    return (a.fecha || '').localeCompare(b.fecha || '');
+                }
+                if ((a.numeroCancha || '') !== (b.numeroCancha || '')) {
+                    return (a.numeroCancha || '').localeCompare(b.numeroCancha || '', 'es', { numeric: true });
+                }
+                return obtenerPesoCronologico(a.horarios) - obtenerPesoCronologico(b.horarios);
+            });
+
+            if (contadorEl) {
+                contadorEl.textContent = `${turnosFiltrados.length} ${turnosFiltrados.length === 1 ? 'turno' : 'turnos'}`;
+            }
+
+            if (!turnosFiltrados.length) {
+                contenedor.innerHTML = `<p class="text-center py-4 text-xs text-slate-500">Sin turnos para este día.</p>`;
+                return;
+            }
+
+            contenedor.innerHTML = turnosFiltrados.map(t => {
                 const disponible = t.disponible !== false;
                 const textoEstado = disponible ? '🟢 Libre' : '🔴 Ocupado';
                 return `
@@ -2312,7 +2423,7 @@
                             <h4 class="text-xs font-bold text-white truncate">${t.numeroCancha} • ${t.horarios}</h4>
                             <span class="text-[10px] text-emerald-400 font-bold">${t.precio}</span>
                         </div>
-                        <p class="text-[10px] text-slate-400">📅 ${t.fecha}</p>
+                        <p class="text-[10px] text-slate-400">📅 ${formatearEtiquetaDiaAutogestion(t.fecha)} (${t.fecha})</p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="abrirModalEditarTurnoCancha('${t.id}')" class="bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-[11px] px-2 py-1 rounded-lg font-semibold">Editar</button>
