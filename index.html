@@ -23,6 +23,7 @@
     <meta name="twitter:image" content="https://faltaunosp.kanchapro.app/logo.png?v=2">
 
     <!-- Configuración PWA e Icono de la App -->
+    <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="https://faltaunosp.kanchapro.app/logo.png">
     <meta name="theme-color" content="#050a14">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1109,6 +1110,29 @@
         const CLAVE_CONTADOR_INT = "faltauno_intersticial_contador";
 
         let ultimoClickTabCanchas = 0;
+        let deferredPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const banner = document.getElementById("bannerInstalacion");
+            if (banner) banner.classList.remove("hidden");
+            lucide.createIcons();
+        });
+
+        window.instalarAppPWA = async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            const banner = document.getElementById("bannerInstalacion");
+            if (banner) banner.classList.add("hidden");
+        };
+
+        window.cerrarBannerInstalacion = () => {
+            const banner = document.getElementById("bannerInstalacion");
+            if (banner) banner.classList.add("hidden");
+        };
 
         function obtenerDeviceId() {
             try {
