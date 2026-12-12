@@ -1131,6 +1131,46 @@
         const CLAVE_DEVICE_ID = "faltauno_device_id";
         const CLAVE_CONTADOR_INT = "faltauno_intersticial_contador";
 
+        function escapeHtml(valor) {
+            return String(valor ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(valor) {
+            return escapeHtml(valor).replace(/`/g, '&#96;');
+        }
+
+        function obtenerFechaLocalStr(dateObj = new Date()) {
+            const anio = dateObj.getFullYear();
+            const mes = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dia = String(dateObj.getDate()).padStart(2, '0');
+            return `${anio}-${mes}-${dia}`;
+        }
+
+        function sumarDiasLocalStr(diasOffset, baseDate = new Date()) {
+            const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + diasOffset);
+            return obtenerFechaLocalStr(d);
+        }
+
+        function normalizarTelefonoAr(telefonoRaw) {
+            const digitos = String(telefonoRaw ?? '').replace(/\D/g, '');
+            if (!digitos) return '';
+            if (digitos.startsWith('549') && digitos.length >= 12) return digitos;
+            if (digitos.startsWith('54') && !digitos.startsWith('549')) return `549${digitos.slice(2)}`;
+            const sinCero = digitos.replace(/^0+/, '');
+            return `549${sinCero}`;
+        }
+
+        function construirUrlWhatsApp(telefonoRaw, mensaje) {
+            const telNormalizado = normalizarTelefonoAr(telefonoRaw);
+            if (!telNormalizado) return '#';
+            return `https://wa.me/${telNormalizado}?text=${encodeURIComponent(mensaje || '')}`;
+        }
+
         let ultimoClickTabCanchas = 0;
         let deferredPrompt = null;
 
@@ -1222,7 +1262,7 @@
         }
 
         function obtenerLinkWhatsAppAdmin(mensaje) {
-            return `https://wa.me/${NUMERO_ADMIN_WSP}?text=${encodeURIComponent(mensaje)}`;
+            return construirUrlWhatsApp(NUMERO_ADMIN_WSP, mensaje);
         }
 
         function formatearPuestoLegible(puesto) {
@@ -1362,7 +1402,7 @@
 
             if (logoUrl) {
                 box.className = "w-11 h-11 rounded-xl bg-stadium-950 border border-emerald-500/30 flex items-center justify-center shrink-0 overflow-hidden";
-                box.innerHTML = `<img src="${logoUrl}" alt="Logo complejo" class="w-full h-full object-cover">`;
+                box.innerHTML = `<img src="${escapeAttr(logoUrl)}" alt="Logo complejo" class="w-full h-full object-cover">`;
                 if (btnQuitar) btnQuitar.classList.remove('hidden');
             } else {
                 const emoji = deporte === 'Padel' ? '🥎' : '⚽';
@@ -1579,7 +1619,7 @@
         let indicePub1 = 0, indicePub2 = 0;
         let timerPub1 = null, timerPub2 = null;
 
-        const hoyStr = new Date().toISOString().split('T')[0];
+        const hoyStr = obtenerFechaLocalStr();
 
         function mostrarModalIntersticial(anuncioOverride = null) {
             const modal = document.getElementById('modalIntersticial');
@@ -1595,9 +1635,12 @@
             document.getElementById('intersticialImagen').src = anuncio.imgUrl || LOGO_FALLBACK;
 
             const btnWsp = document.getElementById('intersticialBtnWsp');
-            const telLimpio = (anuncio.whatsapp || '').replace(/\D/g, '');
-            if (telLimpio) {
-                btnWsp.href = `https://wa.me/549${telLimpio}?text=${encodeURIComponent(anuncio.mensaje || '¡Hola! Vi su publicidad en Falta Uno SP.')}`;
+            const urlWsp = construirUrlWhatsApp(
+                anuncio.whatsapp,
+                anuncio.mensaje || '¡Hola! Vi su publicidad en Falta Uno SP.'
+            );
+            if (urlWsp !== '#') {
+                btnWsp.href = urlWsp;
                 btnWsp.classList.remove('hidden');
                 btnWsp.classList.add('flex');
             } else {
@@ -1724,13 +1767,13 @@
             c.innerHTML = intersticialAdsCache.map(a => `
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${a.imgUrl}" class="w-10 h-10 object-cover rounded border border-white/10 shrink-0">
+                        <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-10 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
-                            <h4 class="text-xs font-bold text-white truncate">${a.titulo}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${a.whatsapp ? `WSP: ${a.whatsapp}` : 'Sin enlace WSP'}</p>
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
+                            <p class="text-[10px] text-slate-400 truncate">${a.whatsapp ? `WSP: ${escapeHtml(a.whatsapp)}` : 'Sin enlace WSP'}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="eliminarAdIntersticialAdmin('${a.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
+                    <button type="button" onclick="eliminarAdIntersticialAdmin('${escapeAttr(a.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
                 </div>
             `).join('');
         }
@@ -2145,7 +2188,7 @@
         };
 
         window.abrirModalPartido = () => {
-            document.getElementById('fechaPartido').value = hoyStr;
+            document.getElementById('fechaPartido').value = obtenerFechaLocalStr();
             window.toggleCamposTorneo();
             document.getElementById('modalPublicar').classList.remove('hidden');
         };
@@ -2171,34 +2214,34 @@
                 campoFaltan.style.display = 'none';
                 campoPuesto.style.display = 'none';
                 ['Fútbol 5', 'Fútbol 7', 'Fútbol 8', 'Fútbol 11', 'Futsal', 'Pádel'].forEach(m => {
-                    selectModalidad.innerHTML += `<option value="${m}">${m}</option>`;
+                    selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
                 });
             } else if (tipo === 'torneo') {
                 labelTexto.textContent = "Nombre del Torneo / Competencia";
                 inputLugar.placeholder = "Ej: Torneo Comercial / Club Unión";
                 ['Fútbol 5', 'Fútbol 7', 'Fútbol 8', 'Fútbol 11', 'Futsal', 'Pádel Dobles', 'Pádel Single'].forEach(m => {
-                    selectModalidad.innerHTML += `<option value="${m}">${m}</option>`;
+                    selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
                 });
                 ['Cualquier puesto', 'Arquero', 'Defensor', 'Mediocampista', 'Delantero', 'Revés', 'Drive'].forEach(p => {
-                    selectPuesto.innerHTML += `<option value="${p}">${p}</option>`;
+                    selectPuesto.innerHTML += `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`;
                 });
             } else if (tipo === 'falta1_futbol') {
                 labelTexto.textContent = "Complejo / Cancha en Sáenz Peña";
                 inputLugar.placeholder = "Ej: Complejo La Red, Club Unión...";
                 ['Fútbol 5', 'Fútbol 7', 'Fútbol 8', 'Fútbol 11', 'Futsal'].forEach(m => {
-                    selectModalidad.innerHTML += `<option value="${m}">${m}</option>`;
+                    selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
                 });
                 ['Cualquier puesto', 'Arquero', 'Defensor', 'Mediocampista', 'Delantero'].forEach(p => {
-                    selectPuesto.innerHTML += `<option value="${p}">${p}</option>`;
+                    selectPuesto.innerHTML += `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`;
                 });
             } else if (tipo === 'falta1_padel') {
                 labelTexto.textContent = "Complejo / Cancha en Sáenz Peña";
                 inputLugar.placeholder = "Ej: Complejo La Red, Club Unión...";
                 ['Pádel Dobles', 'Pádel Single'].forEach(m => {
-                    selectModalidad.innerHTML += `<option value="${m}">${m}</option>`;
+                    selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
                 });
                 ['Cualquier puesto', 'Revés', 'Drive', 'Izquierdo', 'Derecho'].forEach(p => {
-                    selectPuesto.innerHTML += `<option value="${p}">${p}</option>`;
+                    selectPuesto.innerHTML += `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`;
                 });
             }
         };
@@ -2237,16 +2280,16 @@
 
             contenedor.innerHTML = complejosFiltrados.map(comp => {
                 const logoHtml = comp.logoUrl
-                    ? `<img src="${comp.logoUrl}" alt="${comp.nombre}" class="w-10 h-10 rounded-xl object-cover border border-emerald-500/25 bg-stadium-950 shrink-0">`
+                    ? `<img src="${escapeAttr(comp.logoUrl)}" alt="${escapeAttr(comp.nombre)}" class="w-10 h-10 rounded-xl object-cover border border-emerald-500/25 bg-stadium-950 shrink-0">`
                     : `<div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0">${comp.deporte === 'Padel' ? '🥎' : '⚽'}</div>`;
 
                 return `
-                <div onclick="abrirPerfilComplejo('${comp.id}')" ondblclick="abrirModalAdminPinComplejo('${comp.id}')" class="card-pro rounded-2xl p-3.5 cursor-pointer group flex items-center justify-between gap-3 select-none" title="Click para ver horarios • Doble click para PIN">
+                <div onclick="abrirPerfilComplejo('${escapeAttr(comp.id)}')" ondblclick="abrirModalAdminPinComplejo('${escapeAttr(comp.id)}')" class="card-pro rounded-2xl p-3.5 cursor-pointer group flex items-center justify-between gap-3 select-none" title="Click para ver horarios • Doble click para PIN">
                     <div class="flex items-center gap-3 min-w-0">
                         ${logoHtml}
                         <div class="min-w-0">
-                            <h3 class="font-display text-sm font-extrabold text-white truncate group-hover:text-emerald-400 transition">${comp.nombre}</h3>
-                            <p class="text-[11px] text-slate-400 truncate">📍 ${comp.direccion}</p>
+                            <h3 class="font-display text-sm font-extrabold text-white truncate group-hover:text-emerald-400 transition">${escapeHtml(comp.nombre)}</h3>
+                            <p class="text-[11px] text-slate-400 truncate">📍 ${escapeHtml(comp.direccion)}</p>
                         </div>
                     </div>
                     <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-emerald-400 shrink-0 transition"></i>
@@ -2257,6 +2300,19 @@
             lucide.createIcons();
         }
 
+        function obtenerTresDiasLocales() {
+            const ahora = new Date();
+            return [0, 1, 2].map(offset => {
+                const fechaObj = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + offset);
+                return {
+                    offset,
+                    str: obtenerFechaLocalStr(fechaObj),
+                    dia: fechaObj.getDate(),
+                    mes: fechaObj.getMonth() + 1
+                };
+            });
+        }
+
         window.abrirPerfilComplejo = (idComplejo) => {
             const comp = complejosAdminCache.find(c => c.id === idComplejo);
             if (!comp) return;
@@ -2265,25 +2321,17 @@
             document.getElementById('tituloModalComplejoNombre').textContent = comp.nombre;
             document.getElementById('tituloModalComplejoDir').textContent = `📍 ${comp.direccion}`;
             
-            const telLimpio = (comp.whatsapp || '').replace(/\D/g, '');
-            const msgWspGen = encodeURIComponent(`¡Hola ${comp.nombre}! Vi su perfil en *Falta Uno SP* y quiero consultar por canchas y horarios.`);
-            document.getElementById('btnChatComplejoModal').href = `https://wa.me/549${telLimpio}?text=${msgWspGen}`;
+            const msgWspGen = `¡Hola ${comp.nombre}! Vi su perfil en *Falta Uno SP* y quiero consultar por canchas y horarios.`;
+            document.getElementById('btnChatComplejoModal').href = construirUrlWhatsApp(comp.whatsapp, msgWspGen);
 
-            const d0 = new Date();
-            const d1 = new Date(); d1.setDate(d0.getDate() + 1);
-            const d2 = new Date(); d2.setDate(d0.getDate() + 2);
-
-            const s0 = d0.toISOString().split('T')[0];
-            const s1 = d1.toISOString().split('T')[0];
-            const s2 = d2.toISOString().split('T')[0];
-
-            fechaSeleccionadaModal = s0;
+            const [d0, d1, d2] = obtenerTresDiasLocales();
+            fechaSeleccionadaModal = d0.str;
 
             const grillaDias = document.getElementById('grillaDiasComplejo');
             grillaDias.innerHTML = `
-                <button type="button" onclick="cambiarFechaModalComplejo('${s0}')" id="btnDia_${s0}" class="py-1.5 px-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition text-center">Hoy (${d0.getDate()}/${d0.getMonth()+1})</button>
-                <button type="button" onclick="cambiarFechaModalComplejo('${s1}')" id="btnDia_${s1}" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Mañana (${d1.getDate()}/${d1.getMonth()+1})</button>
-                <button type="button" onclick="cambiarFechaModalComplejo('${s2}')" id="btnDia_${s2}" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Pasado (${d2.getDate()}/${d2.getMonth()+1})</button>
+                <button type="button" onclick="cambiarFechaModalComplejo('${escapeAttr(d0.str)}')" id="btnDia_${escapeAttr(d0.str)}" class="py-1.5 px-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition text-center">Hoy (${d0.dia}/${d0.mes})</button>
+                <button type="button" onclick="cambiarFechaModalComplejo('${escapeAttr(d1.str)}')" id="btnDia_${escapeAttr(d1.str)}" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Mañana (${d1.dia}/${d1.mes})</button>
+                <button type="button" onclick="cambiarFechaModalComplejo('${escapeAttr(d2.str)}')" id="btnDia_${escapeAttr(d2.str)}" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center">Pasado (${d2.dia}/${d2.mes})</button>
             `;
 
             renderizarGrillaHorariosModal();
@@ -2294,12 +2342,10 @@
 
         window.cambiarFechaModalComplejo = (fechaStr) => {
             fechaSeleccionadaModal = fechaStr;
-            [0, 1, 2].forEach(i => {
-                const d = new Date(); d.setDate(d.getDate() + i);
-                const s = d.toISOString().split('T')[0];
-                const btn = document.getElementById(`btnDia_${s}`);
+            obtenerTresDiasLocales().forEach(({ str }) => {
+                const btn = document.getElementById(`btnDia_${str}`);
                 if (btn) {
-                    if (s === fechaStr) btn.className = "py-1.5 px-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition text-center";
+                    if (str === fechaStr) btn.className = "py-1.5 px-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition text-center";
                     else btn.className = "py-1.5 px-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition text-center";
                 }
             });
@@ -2324,8 +2370,8 @@
 
             contenedor.innerHTML = turnosDelComplejo.map(t => {
                 const disponible = t.disponible !== false;
-                const telLimpio = (complejoSeleccionadoModal.whatsapp || '').replace(/\D/g, '');
-                const msgReserva = encodeURIComponent(`¡Hola ${complejoSeleccionadoModal.nombre}! Quiero reservar el turno de la ${t.numeroCancha} (${t.horarios}) para el día ${t.fecha} por ${t.precio}. ¿Está disponible? 🟢`);
+                const msgReserva = `¡Hola ${complejoSeleccionadoModal.nombre}! Quiero reservar el turno de la ${t.numeroCancha} (${t.horarios}) para el día ${t.fecha} por ${t.precio}. ¿Está disponible? 🟢`;
+                const urlReserva = construirUrlWhatsApp(complejoSeleccionadoModal.whatsapp, msgReserva);
 
                 const luzColor = disponible ? 'bg-emerald-500' : 'bg-rose-500';
                 const estadoBorde = disponible ? 'border-emerald-500/25' : 'border-rose-500/25 opacity-60';
@@ -2336,14 +2382,14 @@
                         <span class="w-2.5 h-2.5 rounded-full ${luzColor} shrink-0"></span>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-display text-sm font-extrabold text-white">${t.horarios}</span>
-                                <span class="text-[10px] text-slate-400 bg-white/5 px-1.5 py-0.5 rounded">${t.numeroCancha}</span>
+                                <span class="font-display text-sm font-extrabold text-white">${escapeHtml(t.horarios)}</span>
+                                <span class="text-[10px] text-slate-400 bg-white/5 px-1.5 py-0.5 rounded">${escapeHtml(t.numeroCancha)}</span>
                             </div>
-                            <span class="text-xs font-bold text-emerald-400">${t.precio}</span>
+                            <span class="text-xs font-bold text-emerald-400">${escapeHtml(t.precio)}</span>
                         </div>
                     </div>
                     ${disponible ? `
-                        <a href="https://wa.me/549${telLimpio}?text=${msgReserva}" target="_blank" rel="noopener noreferrer" class="btn-glow text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition shrink-0">
+                        <a href="${escapeAttr(urlReserva)}" target="_blank" rel="noopener noreferrer" class="btn-glow text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition shrink-0">
                             Reservar
                         </a>
                     ` : `
@@ -2369,13 +2415,13 @@
             const encontrado = complejosAdminCache.find(c => c.pin === pin);
             if (encontrado) {
                 complejoAutogestionadoActual = encontrado;
-                diaSeleccionadoAutogestion = hoyStr;
+                diaSeleccionadoAutogestion = obtenerFechaLocalStr();
                 cerrarModalAdminPinComplejo();
                 document.getElementById('tituloAutogestionComp').textContent = encontrado.nombre;
                 const autoLogoInput = document.getElementById('autoLogoFile');
                 if (autoLogoInput) autoLogoInput.value = '';
                 renderizarPreviewLogoAutogestion(encontrado.logoUrl, encontrado.deporte);
-                document.getElementById('autoFecha').value = hoyStr;
+                document.getElementById('autoFecha').value = obtenerFechaLocalStr();
                 document.getElementById('modalPanelAutogestion').classList.remove('hidden');
                 renderizarTurnosAutogestion();
             } else {
@@ -2399,7 +2445,7 @@
 
             document.getElementById('editTurnoId').value = turno.id;
             document.getElementById('editTurnoCancha').value = turno.numeroCancha || '';
-            document.getElementById('editTurnoFecha').value = turno.fecha || hoyStr;
+            document.getElementById('editTurnoFecha').value = turno.fecha || obtenerFechaLocalStr();
             document.getElementById('editTurnoHorario').value = turno.horarios || '';
             document.getElementById('editTurnoPrecio').value = turno.precio || '';
 
@@ -2484,6 +2530,7 @@
             const contadorEl = document.getElementById('contadorTurnosAutogestion');
             if (!complejoAutogestionadoActual || !contenedor) return;
 
+            const hoyLocal = obtenerFechaLocalStr();
             const misTurnos = canchasCache.filter(c => c.complejo === complejoAutogestionadoActual.nombre);
 
             if (!misTurnos.length) {
@@ -2496,7 +2543,7 @@
             const fechasUnicas = [...new Set(misTurnos.map(t => t.fecha).filter(Boolean))].sort();
 
             if (diaSeleccionadoAutogestion !== 'TODOS' && !fechasUnicas.includes(diaSeleccionadoAutogestion)) {
-                diaSeleccionadoAutogestion = fechasUnicas.includes(hoyStr) ? hoyStr : fechasUnicas[0];
+                diaSeleccionadoAutogestion = fechasUnicas.includes(hoyLocal) ? hoyLocal : fechasUnicas[0];
             }
 
             if (tabsContenedor) {
@@ -2510,8 +2557,8 @@
                         ? "bg-slate-950/20 text-slate-950"
                         : "bg-white/10 text-slate-300";
                     return `
-                        <button type="button" onclick="seleccionarDiaAutogestion('${fechaKey}')" class="${esActiva ? claseActiva : claseInactiva}">
-                            <span>${formatearEtiquetaDiaAutogestion(fechaKey)}</span>
+                        <button type="button" onclick="seleccionarDiaAutogestion('${escapeAttr(fechaKey)}')" class="${esActiva ? claseActiva : claseInactiva}">
+                            <span>${escapeHtml(formatearEtiquetaDiaAutogestion(fechaKey))}</span>
                             <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold ${badgeClase}">${cantidadDia}</span>
                         </button>
                     `;
@@ -2561,17 +2608,17 @@
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <h4 class="text-xs font-bold text-white truncate">${t.numeroCancha} • ${t.horarios}</h4>
-                            <span class="text-[10px] text-emerald-400 font-bold">${t.precio}</span>
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHtml(t.numeroCancha)} • ${escapeHtml(t.horarios)}</h4>
+                            <span class="text-[10px] text-emerald-400 font-bold">${escapeHtml(t.precio)}</span>
                         </div>
-                        <p class="text-[10px] text-slate-400">📅 ${formatearEtiquetaDiaAutogestion(t.fecha)} (${t.fecha})</p>
+                        <p class="text-[10px] text-slate-400">📅 ${escapeHtml(formatearEtiquetaDiaAutogestion(t.fecha))} (${escapeHtml(t.fecha)})</p>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="abrirModalEditarTurnoCancha('${t.id}')" class="bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-[11px] px-2 py-1 rounded-lg font-semibold">Editar</button>
-                        <button type="button" onclick="toggleDisponibilidadTurno('${t.id}', ${!disponible})" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${disponible ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/30'} transition">
+                        <button type="button" onclick="abrirModalEditarTurnoCancha('${escapeAttr(t.id)}')" class="bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-[11px] px-2 py-1 rounded-lg font-semibold">Editar</button>
+                        <button type="button" onclick="toggleDisponibilidadTurno('${escapeAttr(t.id)}', ${!disponible})" class="text-[11px] font-bold px-2 py-1 rounded-lg border ${disponible ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/30'} transition">
                             ${textoEstado}
                         </button>
-                        <button type="button" onclick="eliminarTurnoAutogestion('${t.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg">Borrar</button>
+                        <button type="button" onclick="eliminarTurnoAutogestion('${escapeAttr(t.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg">Borrar</button>
                     </div>
                 </div>`;
             }).join('');
@@ -2763,10 +2810,10 @@
             c.innerHTML = tercerTiempoPinsCache.map(p => `
                 <div class="bg-stadium-900 border border-white/10 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded tracking-wider">${p.pin}</span>
-                        <span class="text-xs font-bold text-white truncate">${p.comercio || 'Comercio'}</span>
+                        <span class="bg-amber-500/20 text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded tracking-wider">${escapeHtml(p.pin)}</span>
+                        <span class="text-xs font-bold text-white truncate">${escapeHtml(p.comercio || 'Comercio')}</span>
                     </div>
-                    <button type="button" onclick="eliminarPinTercerTiempoAdmin('${p.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg font-semibold shrink-0">Quitar</button>
+                    <button type="button" onclick="eliminarPinTercerTiempoAdmin('${escapeAttr(p.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg font-semibold shrink-0">Quitar</button>
                 </div>
             `).join('');
         }
@@ -2778,13 +2825,13 @@
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-1.5 py-0.5 rounded">${item.pin}</span>
+                            <span class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-1.5 py-0.5 rounded">${escapeHtml(item.pin)}</span>
                             <span class="bg-white/10 text-slate-300 text-[10px] font-semibold px-1.5 py-0.5 rounded">${item.deporte === 'Padel' ? 'Pádel' : 'Fútbol'}</span>
-                            <h4 class="text-xs font-bold text-white truncate">${item.nombre}</h4>
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHtml(item.nombre)}</h4>
                         </div>
-                        <p class="text-[10px] text-slate-400 truncate mt-0.5">${item.direccion} • ${item.whatsapp}</p>
+                        <p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(item.direccion)} • ${escapeHtml(item.whatsapp)}</p>
                     </div>
-                    <button type="button" onclick="eliminarComplejoAdmin('${item.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
+                    <button type="button" onclick="eliminarComplejoAdmin('${escapeAttr(item.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
                 </div>
             `).join('');
         }
@@ -2795,13 +2842,13 @@
             c.innerHTML = pub1Cache.map(a => `
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${a.imgUrl}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
+                        <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
-                            <h4 class="text-xs font-bold text-white truncate">${a.titulo}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${a.segundos}s${a.esDoble ? ' • Doble' : ''}</p>
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
+                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="eliminarAdAdmin('${a.id}', 'ads_pub1')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
+                    <button type="button" onclick="eliminarAdAdmin('${escapeAttr(a.id)}', 'ads_pub1')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
                 </div>
             `).join('');
         }
@@ -2812,13 +2859,13 @@
             c.innerHTML = pub2Cache.map(a => `
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${a.imgUrl}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
+                        <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
-                            <h4 class="text-xs font-bold text-white truncate">${a.titulo}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${a.segundos}s${a.esDoble ? ' • Doble' : ''}</p>
+                            <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
+                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="eliminarAdAdmin('${a.id}', 'ads_pub2')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
+                    <button type="button" onclick="eliminarAdAdmin('${escapeAttr(a.id)}', 'ads_pub2')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
                 </div>
             `).join('');
         }
@@ -2829,23 +2876,23 @@
             c.innerHTML = tercerTiempoCache.map(t => {
                 const vigente = esVigente72Hs(t);
                 const estadoTag = vigente
-                    ? `<span class="bg-emerald-500/15 text-emerald-300 text-[9px] font-bold px-1.5 py-0.5 rounded">${formatearTiempoRestante72Hs(t)}</span>`
+                    ? `<span class="bg-emerald-500/15 text-emerald-300 text-[9px] font-bold px-1.5 py-0.5 rounded">${escapeHtml(formatearTiempoRestante72Hs(t))}</span>`
                     : `<span class="bg-rose-500/15 text-rose-300 text-[9px] font-bold px-1.5 py-0.5 rounded">Vencida</span>`;
                 return `
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${t.imgUrl}" class="w-10 h-9 object-cover rounded border border-white/10 shrink-0">
+                        <img src="${escapeAttr(t.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(t.titulo)}" class="w-10 h-9 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <h4 class="text-xs font-bold text-white truncate">${t.titulo}</h4>
+                                <h4 class="text-xs font-bold text-white truncate">${escapeHtml(t.titulo)}</h4>
                                 ${estadoTag}
                             </div>
-                            <p class="text-[10px] text-amber-400 truncate">${t.categoria}${t.ubicacion ? ' • GPS' : ''}</p>
+                            <p class="text-[10px] text-amber-400 truncate">${escapeHtml(t.categoria)}${t.ubicacion ? ' • GPS' : ''}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="abrirModalEditarTercerTiempo('${t.id}')" class="bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-[11px] px-2 py-1 rounded-lg font-semibold">Editar</button>
-                        <button type="button" onclick="eliminarTercerTiempoAdmin('${t.id}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg font-semibold">Eliminar</button>
+                        <button type="button" onclick="abrirModalEditarTercerTiempo('${escapeAttr(t.id)}')" class="bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 text-[11px] px-2 py-1 rounded-lg font-semibold">Editar</button>
+                        <button type="button" onclick="eliminarTercerTiempoAdmin('${escapeAttr(t.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2 py-1 rounded-lg font-semibold">Eliminar</button>
                     </div>
                 </div>
             `;
@@ -2867,33 +2914,33 @@
             }
 
             contenedor.innerHTML = vigentes.map(t => {
-                const telLimpio = (t.whatsapp || '').replace(/\D/g, '');
-                const msgWsp = encodeURIComponent(`¡Hola ${t.titulo}! Vi su comercio en *Tercer Tiempo* de *Falta Uno SP* y quiero hacerles un pedido / consulta.`);
+                const msgWsp = `¡Hola ${t.titulo}! Vi su comercio en *Tercer Tiempo* de *Falta Uno SP* y quiero hacerles un pedido / consulta.`;
+                const urlWsp = construirUrlWhatsApp(t.whatsapp, msgWsp);
                 const tieneGps = t.ubicacion && typeof t.ubicacion.lat === 'number' && typeof t.ubicacion.lng === 'number';
-                const urlMaps = tieneGps ? `https://www.google.com/maps?q=${t.ubicacion.lat},${t.ubicacion.lng}` : null;
+                const urlMaps = tieneGps ? `https://www.google.com/maps?q=${encodeURIComponent(t.ubicacion.lat)},${encodeURIComponent(t.ubicacion.lng)}` : null;
 
                 return `
                 <div class="card-pro rounded-2xl p-3.5 flex flex-col justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img src="${t.imgUrl}" alt="${t.titulo}" class="w-12 h-12 rounded-xl object-cover border border-amber-500/25 shrink-0 bg-stadium-950">
+                        <img src="${escapeAttr(t.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(t.titulo)}" class="w-12 h-12 rounded-xl object-cover border border-amber-500/25 shrink-0 bg-stadium-950">
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded">${t.categoria}</span>
-                                <span class="text-[10px] text-slate-400">⏳ ${formatearTiempoRestante72Hs(t)}</span>
+                                <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded">${escapeHtml(t.categoria)}</span>
+                                <span class="text-[10px] text-slate-400">⏳ ${escapeHtml(formatearTiempoRestante72Hs(t))}</span>
                             </div>
-                            <h3 class="font-display text-sm font-extrabold text-white truncate mt-0.5">${t.titulo}</h3>
-                            <p class="text-xs text-slate-400 truncate">${t.descripcion}</p>
+                            <h3 class="font-display text-sm font-extrabold text-white truncate mt-0.5">${escapeHtml(t.titulo)}</h3>
+                            <p class="text-xs text-slate-400 truncate">${escapeHtml(t.descripcion)}</p>
                         </div>
                     </div>
                     <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
                         ${tieneGps
-                            ? `<a href="${urlMaps}" target="_blank" rel="noopener noreferrer" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1">
+                            ? `<a href="${escapeAttr(urlMaps)}" target="_blank" rel="noopener noreferrer" class="bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                                 <span>Maps</span>
                                </a>`
                             : `<span class="text-[11px] text-slate-500">Sáenz Peña</span>`
                         }
-                        <a href="https://wa.me/549${telLimpio}?text=${msgWsp}" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                        <a href="${escapeAttr(urlWsp)}" target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                             <span>Pedir</span>
                         </a>
@@ -2921,9 +2968,9 @@
                 gridContainer.className = "grid grid-cols-1 items-center";
                 wrapperPub2.style.display = "none";
                 wrapperPub1.style.display = "flex";
-                const linkWsp = `https://wa.me/549${anuncioPub1.whatsapp}?text=${encodeURIComponent(anuncioPub1.mensaje || 'Hola!')}`;
-                cont1.innerHTML = `<a href="${linkWsp}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${anuncioPub1.imgUrl}" alt="${anuncioPub1.titulo}" class="h-10 mx-auto rounded object-contain"></a>`;
-                timerPub1 = setTimeout(() => { indicePub1++; actualizarRotacionPublicidades(); }, (anuncioPub1.segundos || 6) * 1000);
+                const linkWsp = construirUrlWhatsApp(anuncioPub1.whatsapp, anuncioPub1.mensaje || 'Hola!');
+                cont1.innerHTML = `<a href="${escapeAttr(linkWsp)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub1.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub1.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
+                timerPub1 = setTimeout(() => { indicePub1++; actualizarRotacionPublicidades(); }, (Number(anuncioPub1.segundos) || 6) * 1000);
                 return;
             }
 
@@ -2931,9 +2978,9 @@
                 gridContainer.className = "grid grid-cols-1 items-center";
                 wrapperPub1.style.display = "none";
                 wrapperPub2.style.display = "flex";
-                const linkWsp = `https://wa.me/549${anuncioPub2.whatsapp}?text=${encodeURIComponent(anuncioPub2.mensaje || 'Hola!')}`;
-                cont2.innerHTML = `<a href="${linkWsp}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${anuncioPub2.imgUrl}" alt="${anuncioPub2.titulo}" class="h-10 mx-auto rounded object-contain"></a>`;
-                timerPub2 = setTimeout(() => { indicePub2++; actualizarRotacionPublicidades(); }, (anuncioPub2.segundos || 6) * 1000);
+                const linkWsp = construirUrlWhatsApp(anuncioPub2.whatsapp, anuncioPub2.mensaje || 'Hola!');
+                cont2.innerHTML = `<a href="${escapeAttr(linkWsp)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub2.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub2.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
+                timerPub2 = setTimeout(() => { indicePub2++; actualizarRotacionPublicidades(); }, (Number(anuncioPub2.segundos) || 6) * 1000);
                 return;
             }
 
@@ -2944,20 +2991,20 @@
             if (!anuncioPub1) {
                 cont1.innerHTML = `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 1</span>`;
             } else {
-                const linkWsp1 = `https://wa.me/549${anuncioPub1.whatsapp}?text=${encodeURIComponent(anuncioPub1.mensaje || 'Hola!')}`;
-                cont1.innerHTML = `<a href="${linkWsp1}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${anuncioPub1.imgUrl}" alt="${anuncioPub1.titulo}" class="h-10 mx-auto rounded object-contain"></a>`;
+                const linkWsp1 = construirUrlWhatsApp(anuncioPub1.whatsapp, anuncioPub1.mensaje || 'Hola!');
+                cont1.innerHTML = `<a href="${escapeAttr(linkWsp1)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub1.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub1.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
             }
 
             if (!anuncioPub2) {
                 cont2.innerHTML = `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 2</span>`;
             } else {
-                const linkWsp2 = `https://wa.me/549${anuncioPub2.whatsapp}?text=${encodeURIComponent(anuncioPub2.mensaje || 'Hola!')}`;
-                cont2.innerHTML = `<a href="${linkWsp2}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${anuncioPub2.imgUrl}" alt="${anuncioPub2.titulo}" class="h-10 mx-auto rounded object-contain"></a>`;
+                const linkWsp2 = construirUrlWhatsApp(anuncioPub2.whatsapp, anuncioPub2.mensaje || 'Hola!');
+                cont2.innerHTML = `<a href="${escapeAttr(linkWsp2)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub2.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub2.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
             }
 
             const tiempoMax = Math.max(
-                anuncioPub1 ? (anuncioPub1.segundos || 6) * 1000 : 6000,
-                anuncioPub2 ? (anuncioPub2.segundos || 6) * 1000 : 6000
+                anuncioPub1 ? (Number(anuncioPub1.segundos) || 6) * 1000 : 6000,
+                anuncioPub2 ? (Number(anuncioPub2.segundos) || 6) * 1000 : 6000
             );
 
             timerPub1 = setTimeout(() => {
@@ -2980,11 +3027,6 @@
                 }
             });
             renderizarPartidos();
-        };
-
-        window.manejarClickWhatsAppPartido = (event, partidoId, urlWsp) => {
-            event.preventDefault();
-            window.open(urlWsp, '_blank', 'noopener,noreferrer');
         };
 
         window.guardarPartido = async (e) => {
@@ -3019,6 +3061,7 @@
         function renderizarPartidos() {
             const contenedor = document.getElementById('listaPartidos');
             const ahora = new Date();
+            const hoyLocal = obtenerFechaLocalStr(ahora);
             let vigentes = partidosCache.filter(p => {
                 if (!p.fecha || !p.hora) return true;
                 return new Date(`${p.fecha}T${p.hora}:00`) >= ahora;
@@ -3047,8 +3090,7 @@
                 const marcadoCompletoManual = p.estado === 'completo';
                 const completo = marcadoCompletoManual || (!p.esRival && restantes === 0);
                 const esCreador = esCreadorPartido(p);
-                const telLimpio = (p.whatsapp || '').replace(/\D/g, '');
-                const [, mes, dia] = (p.fecha || hoyStr).split('-');
+                const [, mes, dia] = (p.fecha || hoyLocal).split('-');
                 const fechaFormateada = `${dia}/${mes}`;
                 const puestoTexto = formatearPuestoLegible(p.puesto);
                 const vibeTexto = p.vibe || '⚡ Recreativo';
@@ -3067,8 +3109,8 @@
                 const bloqueCupo = p.esRival
                     ? `
                         <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-sky-500/25'} rounded-xl px-3 py-2 mb-2.5 flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold ${completo ? 'text-slate-400' : 'text-sky-300'}">${completo ? 'COMPLETO • ' : '🤝 '}Amistoso • ${p.modalidad}</span>
-                            <span class="text-[11px] text-slate-300 truncate">${vibeTexto}</span>
+                            <span class="text-xs font-bold ${completo ? 'text-slate-400' : 'text-sky-300'}">${completo ? 'COMPLETO • ' : '🤝 '}Amistoso • ${escapeHtml(p.modalidad)}</span>
+                            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `
                     : `
@@ -3077,14 +3119,14 @@
                                 <span class="px-2 py-0.5 rounded-lg ${completo ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500 text-slate-950'} font-display font-black text-xs shrink-0">
                                     ${completo ? 'COMPLETO' : `FALTA${restantes > 1 ? 'N' : ''} ${restantes}`}
                                 </span>
-                                <span class="text-xs font-bold text-white truncate">${puestoTexto}</span>
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(puestoTexto)}</span>
                             </div>
-                            <span class="text-[11px] text-slate-400 truncate shrink-0">${vibeTexto}</span>
+                            <span class="text-[11px] text-slate-400 truncate shrink-0">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `;
 
                 const bloqueNota = notaTexto
-                    ? `<p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5 mb-2.5 truncate">📌 ${notaTexto}</p>`
+                    ? `<p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5 mb-2.5 truncate">📌 ${escapeHtml(notaTexto)}</p>`
                     : '';
 
                 const recordatorioCreador = "\n\n📌 _Recordatorio para el organizador: si concretás la incorporación, no te olvides de marcar el partido como *Completo* en Falta Uno SP._";
@@ -3093,16 +3135,16 @@
                     ? `¡Hola ${p.organizador}! Vi en *Falta Uno SP* que buscan rival de *${p.modalidad}* para el *${fechaFormateada}* a las *${p.hora} hs* en *${p.cancha}*. ¡Hablemos!${recordatorioCreador}`
                     : `¡Hola ${p.organizador}! Vi en *Falta Uno SP* que falta${restantes > 1 ? 'n' : ''} *${restantes}* (*${puestoTexto}*) para *${p.modalidad}* el *${fechaFormateada}* a las *${p.hora} hs* en *${p.cancha}*. ¡Me sumo!${recordatorioCreador}`;
 
-                const urlWsp = `https://wa.me/549${telLimpio}?text=${encodeURIComponent(msgWsp)}`;
+                const urlWsp = construirUrlWhatsApp(p.whatsapp, msgWsp);
 
                 const botonesAccion = completo
                     ? (esCreador
                         ? `
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="marcarPartidoCompleto('${p.id}', false)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
+                                <button type="button" onclick="marcarPartidoCompleto('${escapeAttr(p.id)}', false)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
                                     Reabrir
                                 </button>
-                                <button type="button" onclick="eliminarPartidoPropio('${p.id}')" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold px-2 py-1.5 rounded-xl transition">
+                                <button type="button" onclick="eliminarPartidoPropio('${escapeAttr(p.id)}')" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold px-2 py-1.5 rounded-xl transition">
                                     Borrar
                                 </button>
                             </div>
@@ -3111,14 +3153,14 @@
                     : `
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${esCreador ? `
-                                <button type="button" onclick="marcarPartidoCompleto('${p.id}', true)" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
+                                <button type="button" onclick="marcarPartidoCompleto('${escapeAttr(p.id)}', true)" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">
                                     Completo
                                 </button>
-                                <button type="button" onclick="eliminarPartidoPropio('${p.id}')" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold px-2 py-1.5 rounded-xl transition">
+                                <button type="button" onclick="eliminarPartidoPropio('${escapeAttr(p.id)}')" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[11px] font-bold px-2 py-1.5 rounded-xl transition">
                                     Borrar
                                 </button>
                             ` : ''}
-                            <a href="${urlWsp}" onclick="manejarClickWhatsAppPartido(event, '${p.id}', '${urlWsp}')" class="btn-glow text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shrink-0">
+                            <a href="${escapeAttr(urlWsp)}" target="_blank" rel="noopener noreferrer" class="btn-glow text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shrink-0">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                 <span>${p.esRival ? 'Retar' : 'Me sumo'}</span>
                             </a>
@@ -3129,20 +3171,20 @@
                 <article class="card-pro rounded-2xl p-3.5 ${completo ? 'opacity-70' : ''}">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="${badgeTipoClase} border text-[10px] font-bold px-2 py-0.5 rounded-md">${badgeTipo}</span>
-                            <span class="text-xs font-bold text-emerald-300">📅 ${fechaFormateada} • ${p.hora} hs</span>
-                            <span class="text-[11px] text-slate-400">• ${p.modalidad}</span>
+                            <span class="${badgeTipoClase} border text-[10px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(badgeTipo)}</span>
+                            <span class="text-xs font-bold text-emerald-300">📅 ${escapeHtml(fechaFormateada)} • ${escapeHtml(p.hora)} hs</span>
+                            <span class="text-[11px] text-slate-400">• ${escapeHtml(p.modalidad)}</span>
                         </div>
                         ${esCreador ? `<span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 px-2 py-0.5 rounded-md shrink-0">Tu partido</span>` : ''}
                     </div>
 
-                    <h3 class="font-display text-base font-extrabold text-white truncate mb-2">🏟️ ${p.cancha}</h3>
+                    <h3 class="font-display text-base font-extrabold text-white truncate mb-2">🏟️ ${escapeHtml(p.cancha)}</h3>
 
                     ${bloqueCupo}
                     ${bloqueNota}
 
                     <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                        <span class="text-xs text-slate-400 truncate">👤 <strong class="text-slate-200">${p.organizador}</strong></span>
+                        <span class="text-xs text-slate-400 truncate">👤 <strong class="text-slate-200">${escapeHtml(p.organizador)}</strong></span>
                         ${botonesAccion}
                     </div>
                 </article>`;
