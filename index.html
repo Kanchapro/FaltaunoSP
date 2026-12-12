@@ -66,33 +66,50 @@
             background-color: #050a14;
             color: #f8fafc;
             background-image: 
-                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 38%),
-                radial-gradient(circle at 85% 8%, rgba(6, 182, 212, 0.06) 0%, transparent 32%);
+                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.13) 0%, transparent 40%),
+                radial-gradient(circle at 85% 6%, rgba(14, 165, 233, 0.08) 0%, transparent 35%);
             background-attachment: fixed;
         }
 
         .header-pro {
             background: rgba(5, 10, 20, 0.88);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.85);
         }
 
         .card-pro {
-            background: linear-gradient(150deg, rgba(16, 27, 51, 0.86) 0%, rgba(11, 19, 36, 0.94) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
-            transition: border-color 0.2s ease, transform 0.2s ease;
+            background: linear-gradient(155deg, rgba(16, 27, 51, 0.92) 0%, rgba(10, 18, 34, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.75);
+            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .card-pro:hover {
-            border-color: rgba(16, 185, 129, 0.3);
-            transform: translateY(-1px);
+            border-color: rgba(16, 185, 129, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -16px rgba(16, 185, 129, 0.16);
+        }
+
+        .convocatoria-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .convocatoria-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-line, linear-gradient(90deg, rgba(16,185,129,0.75), rgba(52,211,153,0.15)));
         }
 
         .btn-glow {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            box-shadow: 0 4px 16px -3px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.45);
         }
         .btn-glow:hover {
             background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
@@ -107,17 +124,18 @@
             background-color: #f1f5f9;
             color: #0f172a;
             background-image:
-                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 8%, rgba(14, 165, 233, 0.08) 0%, transparent 35%);
+                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 85% 6%, rgba(14, 165, 233, 0.10) 0%, transparent 36%);
         }
         body.light-mode .header-pro {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.16);
         }
         body.light-mode .card-pro {
-            background: linear-gradient(150deg, #ffffff 0%, #f8fafc 100%);
+            background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
             border: 1px solid rgba(15, 23, 42, 0.09);
-            box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.12);
+            box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.12);
         }
         body.light-mode .card-pro:hover {
             border-color: rgba(16, 185, 129, 0.45);
@@ -321,7 +339,7 @@
             </div>
 
             <!-- Pestañas de Navegación -->
-            <div id="barraTabsPrincipal" class="grid grid-cols-3 gap-1 bg-stadium-900/90 border border-white/10 p-1 rounded-xl">
+            <div id="barraTabsPrincipal" class="grid grid-cols-3 gap-1 bg-stadium-900/95 border border-white/10 p-1 rounded-xl">
                 <button id="tab-falta-uno" type="button" onclick="cambiarTab('falta-uno')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5">
                     <span>⚽</span> Convocatorias
                 </button>
@@ -341,7 +359,7 @@
         <!-- SECCIÓN 1: CONVOCATORIAS -->
         <section id="vista-falta-uno">
             <div class="grid grid-cols-4 gap-1.5 mb-4">
-                <button type="button" onclick="setFiltro('Fútbol')" id="filtro-Fútbol" class="filtro-btn bg-emerald-500 text-slate-950 text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1">
+                <button type="button" onclick="setFiltro('Fútbol')" id="filtro-Fútbol" class="filtro-btn bg-emerald-500 text-slate-950 text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1 shadow-sm">
                     <span>⚽</span> <span class="truncate">Fútbol</span>
                 </button>
                 <button type="button" onclick="setFiltro('Pádel')" id="filtro-Pádel" class="filtro-btn bg-stadium-900 text-slate-300 hover:bg-stadium-800 border border-white/10 text-xs font-semibold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1">
@@ -355,7 +373,7 @@
                 </button>
             </div>
 
-            <div id="listaPartidos" class="space-y-3">
+            <div id="listaPartidos" class="space-y-3.5">
                 <div class="card-pro rounded-2xl p-8 text-center">
                     <div class="inline-block w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mb-2"></div>
                     <p class="text-slate-400 text-xs font-medium">Sincronizando partidos...</p>
@@ -1832,10 +1850,10 @@
             if (tabTt && barraTabs) {
                 if (tercerTiempoHabilitado) {
                     tabTt.classList.remove('hidden', 'tab-deshabilitada');
-                    barraTabs.className = "grid grid-cols-3 gap-1 bg-stadium-900/90 border border-white/10 p-1 rounded-xl";
+                    barraTabs.className = "grid grid-cols-3 gap-1 bg-stadium-900/95 border border-white/10 p-1 rounded-xl";
                 } else {
                     tabTt.classList.add('hidden', 'tab-deshabilitada');
-                    barraTabs.className = "grid grid-cols-2 gap-1 bg-stadium-900/90 border border-white/10 p-1 rounded-xl";
+                    barraTabs.className = "grid grid-cols-2 gap-1 bg-stadium-900/95 border border-white/10 p-1 rounded-xl";
                     if (tabActual === 'tercer-tiempo') {
                         window.cambiarTab('falta-uno', { contarIntersticial: false });
                     }
@@ -2146,17 +2164,17 @@
 
             if (tab === 'falta-uno') {
                 vistaFalta.classList.remove('hidden');
-                btnTabFalta.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5";
+                btnTabFalta.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 shadow-sm";
                 textoBtnPrincipal.textContent = "Publicar";
                 iconoBtnPrincipal.setAttribute('data-lucide', 'plus');
             } else if (tab === 'canchas') {
                 vistaCanchas.classList.remove('hidden');
-                btnTabCanchas.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 select-none";
+                btnTabCanchas.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 select-none shadow-sm";
                 textoBtnPrincipal.textContent = "Pedir PIN";
                 iconoBtnPrincipal.setAttribute('data-lucide', 'key-round');
             } else if (tab === 'tercer-tiempo') {
                 vistaTercerTiempo.classList.remove('hidden');
-                btnTabTercer.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all flex items-center justify-center gap-1.5";
+                btnTabTercer.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 shadow-sm";
                 if (modoTercerTiempo === 'libre') {
                     textoBtnPrincipal.textContent = "Publicar Local";
                     iconoBtnPrincipal.setAttribute('data-lucide', 'plus');
@@ -2280,8 +2298,8 @@
 
             contenedor.innerHTML = complejosFiltrados.map(comp => {
                 const logoHtml = comp.logoUrl
-                    ? `<img src="${escapeAttr(comp.logoUrl)}" alt="${escapeAttr(comp.nombre)}" class="w-10 h-10 rounded-xl object-cover border border-emerald-500/25 bg-stadium-950 shrink-0">`
-                    : `<div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0">${comp.deporte === 'Padel' ? '🥎' : '⚽'}</div>`;
+                    ? `<img src="${escapeAttr(comp.logoUrl)}" alt="${escapeAttr(comp.nombre)}" class="w-11 h-11 rounded-xl object-cover border border-emerald-500/30 bg-stadium-950 shrink-0">`
+                    : `<div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-base shrink-0">${comp.deporte === 'Padel' ? '🥎' : '⚽'}</div>`;
 
                 return `
                 <div onclick="abrirPerfilComplejo('${escapeAttr(comp.id)}')" ondblclick="abrirModalAdminPinComplejo('${escapeAttr(comp.id)}')" class="card-pro rounded-2xl p-3.5 cursor-pointer group flex items-center justify-between gap-3 select-none" title="Click para ver horarios • Doble click para PIN">
@@ -2289,10 +2307,12 @@
                         ${logoHtml}
                         <div class="min-w-0">
                             <h3 class="font-display text-sm font-extrabold text-white truncate group-hover:text-emerald-400 transition">${escapeHtml(comp.nombre)}</h3>
-                            <p class="text-[11px] text-slate-400 truncate">📍 ${escapeHtml(comp.direccion)}</p>
+                            <p class="text-[11px] text-slate-400 truncate mt-0.5">📍 ${escapeHtml(comp.direccion)}</p>
                         </div>
                     </div>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-emerald-400 shrink-0 transition"></i>
+                    <span class="w-8 h-8 rounded-xl bg-white/[0.04] group-hover:bg-emerald-500/15 border border-white/10 flex items-center justify-center shrink-0 transition">
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 transition"></i>
+                    </span>
                 </div>
             `;
             }).join('');
@@ -3020,7 +3040,7 @@
                 const btn = document.getElementById(`filtro-${f}`);
                 if (btn) {
                     if (f === filtro) {
-                        btn.className = "filtro-btn bg-emerald-500 text-slate-950 text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1";
+                        btn.className = "filtro-btn bg-emerald-500 text-slate-950 text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1 shadow-sm";
                     } else {
                         btn.className = "filtro-btn bg-stadium-900 text-slate-300 hover:bg-stadium-800 border border-white/10 text-xs font-semibold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1";
                     }
@@ -3098,35 +3118,39 @@
 
                 let badgeTipo = 'Falta Jugador';
                 let badgeTipoClase = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25';
+                let acentoLinea = 'linear-gradient(90deg, rgba(16,185,129,0.85), rgba(52,211,153,0.12))';
+
                 if (p.esRival) {
                     badgeTipo = 'Buscan Rival';
                     badgeTipoClase = 'bg-sky-500/15 text-sky-300 border-sky-500/25';
+                    acentoLinea = 'linear-gradient(90deg, rgba(14,165,233,0.85), rgba(56,189,248,0.12))';
                 } else if (p.esTorneo) {
                     badgeTipo = 'Torneo';
                     badgeTipoClase = 'bg-amber-500/15 text-amber-300 border-amber-500/25';
+                    acentoLinea = 'linear-gradient(90deg, rgba(245,158,11,0.85), rgba(251,191,36,0.12))';
                 }
 
                 const bloqueCupo = p.esRival
                     ? `
-                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-sky-500/25'} rounded-xl px-3 py-2 mb-2.5 flex items-center justify-between gap-2">
-                            <span class="text-xs font-bold ${completo ? 'text-slate-400' : 'text-sky-300'}">${completo ? 'COMPLETO • ' : '🤝 '}Amistoso • ${escapeHtml(p.modalidad)}</span>
-                            <span class="text-[11px] text-slate-300 truncate">${escapeHtml(vibeTexto)}</span>
+                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-sky-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold ${completo ? 'text-slate-400' : 'text-sky-300'}">${completo ? 'COMPLETO • ' : '🤝 '}Amistoso • ${escapeHtml(p.modalidad)}</span>
+                            <span class="text-[11px] font-semibold text-slate-300 truncate">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `
                     : `
-                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-emerald-500/25'} rounded-xl px-3 py-2 mb-2.5 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="px-2 py-0.5 rounded-lg ${completo ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500 text-slate-950'} font-display font-black text-xs shrink-0">
+                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-emerald-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="px-2.5 py-1 rounded-lg ${completo ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500 text-slate-950'} font-display font-black text-xs tracking-wide shrink-0">
                                     ${completo ? 'COMPLETO' : `FALTA${restantes > 1 ? 'N' : ''} ${restantes}`}
                                 </span>
-                                <span class="text-xs font-bold text-white truncate">${escapeHtml(puestoTexto)}</span>
+                                <span class="text-xs font-extrabold text-white truncate">${escapeHtml(puestoTexto)}</span>
                             </div>
-                            <span class="text-[11px] text-slate-400 truncate shrink-0">${escapeHtml(vibeTexto)}</span>
+                            <span class="text-[11px] font-semibold text-slate-300 truncate shrink-0">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `;
 
                 const bloqueNota = notaTexto
-                    ? `<p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5 mb-2.5 truncate">📌 ${escapeHtml(notaTexto)}</p>`
+                    ? `<p class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5 mb-2.5 break-words">📌 ${escapeHtml(notaTexto)}</p>`
                     : '';
 
                 const recordatorioCreador = "\n\n📌 _Recordatorio para el organizador: si concretás la incorporación, no te olvides de marcar el partido como *Completo* en Falta Uno SP._";
@@ -3160,7 +3184,7 @@
                                     Borrar
                                 </button>
                             ` : ''}
-                            <a href="${escapeAttr(urlWsp)}" target="_blank" rel="noopener noreferrer" class="btn-glow text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shrink-0">
+                            <a href="${escapeAttr(urlWsp)}" target="_blank" rel="noopener noreferrer" class="btn-glow text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 shrink-0">
                                 <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                                 <span>${p.esRival ? 'Retar' : 'Me sumo'}</span>
                             </a>
@@ -3168,23 +3192,26 @@
                     `;
 
                 return `
-                <article class="card-pro rounded-2xl p-3.5 ${completo ? 'opacity-70' : ''}">
-                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                <article style="--accent-line: ${escapeAttr(acentoLinea)};" class="card-pro convocatoria-card rounded-2xl p-4 ${completo ? 'opacity-70' : ''}">
+                    <div class="flex items-center justify-between gap-2 mb-2">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="${badgeTipoClase} border text-[10px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(badgeTipo)}</span>
-                            <span class="text-xs font-bold text-emerald-300">📅 ${escapeHtml(fechaFormateada)} • ${escapeHtml(p.hora)} hs</span>
-                            <span class="text-[11px] text-slate-400">• ${escapeHtml(p.modalidad)}</span>
+                            <span class="${badgeTipoClase} border text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md">${escapeHtml(badgeTipo)}</span>
+                            <span class="text-xs font-extrabold text-emerald-300 bg-white/[0.04] border border-white/10 px-2 py-0.5 rounded-md">📅 ${escapeHtml(fechaFormateada)} • ${escapeHtml(p.hora)} hs</span>
+                            <span class="text-[11px] font-semibold text-slate-300">• ${escapeHtml(p.modalidad)}</span>
                         </div>
                         ${esCreador ? `<span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 px-2 py-0.5 rounded-md shrink-0">Tu partido</span>` : ''}
                     </div>
 
-                    <h3 class="font-display text-base font-extrabold text-white truncate mb-2">🏟️ ${escapeHtml(p.cancha)}</h3>
+                    <h3 class="font-display text-base font-extrabold text-white truncate mb-2.5">🏟️ ${escapeHtml(p.cancha)}</h3>
 
                     ${bloqueCupo}
                     ${bloqueNota}
 
                     <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                        <span class="text-xs text-slate-400 truncate">👤 <strong class="text-slate-200">${escapeHtml(p.organizador)}</strong></span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-6 h-6 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-xs shrink-0">👤</span>
+                            <span class="text-xs text-slate-400 truncate"><strong class="text-slate-200 font-bold">${escapeHtml(p.organizador)}</strong></span>
+                        </div>
                         ${botonesAccion}
                     </div>
                 </article>`;
