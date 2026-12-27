@@ -1187,6 +1187,30 @@
             return `${anio}-${mes}-${dia}`;
         }
 
+        function esTurnoVencidoPorFecha(turno, hoyLocal) {
+            if (!turno || !turno.fecha) return false;
+            return turno.fecha < hoyLocal;
+        }
+
+        async function purgarTurnosViejosAutogestion(nombreComplejo, hoyLocal) {
+            if (!db || !nombreComplejo) return;
+            // Margen de 2 días atrás para no pisar turnos de madrugada recién cerrados
+            const limite = new Date();
+            limite.setDate(limite.getDate() - 2);
+            const fechaLimiteStr = obtenerFechaLocalStr(limite);
+
+            const viejos = canchasCache.filter(
+                c => c.complejo === nombreComplejo && c.fecha && c.fecha < fechaLimiteStr
+            );
+            for (const t of viejos) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'courts', t.id));
+                } catch (e) {
+                    console.error('Error purgando turno viejo:', e);
+                }
+            }
+        }
+
         function formatearFechaConvocatoria(fechaStr) {
             const base = fechaStr || obtenerFechaLocalStr();
             const partes = base.split('-');
@@ -2502,15 +2526,17 @@
             const encontrado = complejosAdminCache.find(c => c.pin === pin);
             if (encontrado) {
                 complejoAutogestionadoActual = encontrado;
-                diaSeleccionadoAutogestion = obtenerFechaLocalStr();
+                const hoyLocal = obtenerFechaLocalStr();
+                diaSeleccionadoAutogestion = hoyLocal;
                 cerrarModalAdminPinComplejo();
                 document.getElementById('tituloAutogestionComp').textContent = encontrado.nombre;
                 const autoLogoInput = document.getElementById('autoLogoFile');
                 if (autoLogoInput) autoLogoInput.value = '';
                 renderizarPreviewLogoAutogestion(encontrado.logoUrl, encontrado.deporte);
-                document.getElementById('autoFecha').value = obtenerFechaLocalStr();
+                document.getElementById('autoFecha').value = hoyLocal;
                 document.getElementById('modalPanelAutogestion').classList.remove('hidden');
                 renderizarTurnosAutogestion();
+                purgarTurnosViejosAutogestion(encontrado.nombre, hoyLocal);
             } else {
                 alert("❌ PIN incorrecto.");
             }
@@ -2618,16 +2644,18 @@
             if (!complejoAutogestionadoActual || !contenedor) return;
 
             const hoyLocal = obtenerFechaLocalStr();
-            const misTurnos = canchasCache.filter(c => c.complejo === complejoAutogestionadoActual.nombre);
+            const turnosVigentes = canchasCache.filter(
+                c => c.complejo === complejoAutogestionadoActual.nombre && !esTurnoVencidoPorFecha(c, hoyLocal)
+            );
 
-            if (!misTurnos.length) {
+            if (!turnosVigentes.length) {
                 if (tabsContenedor) tabsContenedor.innerHTML = '';
                 if (contadorEl) contadorEl.textContent = '0 turnos';
-                contenedor.innerHTML = `<p class="text-center py-4 text-xs text-slate-500">Sin turnos generados.</p>`;
+                contenedor.innerHTML = `<p class="text-center py-4 text-xs text-slate-500">Sin turnos vigentes desde hoy.</p>`;
                 return;
             }
 
-            const fechasUnicas = [...new Set(misTurnos.map(t => t.fecha).filter(Boolean))].sort();
+            const fechasUnicas = [...new Set(turnosVigentes.map(t => t.fecha).filter(Boolean))].sort();
 
             if (diaSeleccionadoAutogestion !== 'TODOS' && !fechasUnicas.includes(diaSeleccionadoAutogestion)) {
                 diaSeleccionadoAutogestion = fechasUnicas.includes(hoyLocal) ? hoyLocal : fechasUnicas[0];
@@ -2638,7 +2666,7 @@
                 const claseInactiva = "py-1.5 px-2.5 rounded-xl text-[11px] font-semibold bg-stadium-950 text-slate-300 hover:text-white border border-white/10 transition shrink-0 flex items-center gap-1.5";
 
                 const botonesDias = fechasUnicas.map(fechaKey => {
-                    const cantidadDia = misTurnos.filter(t => t.fecha === fechaKey).length;
+                    const cantidadDia = turnosVigentes.filter(t => t.fecha === fechaKey).length;
                     const esActiva = diaSeleccionadoAutogestion === fechaKey;
                     const badgeClase = esActiva
                         ? "bg-slate-950/20 text-slate-950"
@@ -2660,14 +2688,14 @@
                     ${botonesDias}
                     <button type="button" onclick="seleccionarDiaAutogestion('TODOS')" class="${esTodosActivo ? claseActiva : claseInactiva}">
                         <span>Todos</span>
-                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold ${badgeTodosClase}">${misTurnos.length}</span>
+                        <span class="px-1.5 py-0.2 rounded-md text-[10px] font-extrabold ${badgeTodosClase}">${turnosVigentes.length}</span>
                     </button>
                 `;
             }
 
             const turnosFiltrados = diaSeleccionadoAutogestion === 'TODOS'
-                ? [...misTurnos]
-                : misTurnos.filter(t => t.fecha === diaSeleccionadoAutogestion);
+                ? [...turnosVigentes]
+                : turnosVigentes.filter(t => t.fecha === diaSeleccionadoAutogestion);
 
             turnosFiltrados.sort((a, b) => {
                 if ((a.fecha || '') !== (b.fecha || '')) {
