@@ -144,6 +144,10 @@
             background: rgba(255, 255, 255, 0.96);
             border-top-color: rgba(15, 23, 42, 0.09);
         }
+        body.light-mode #wrapperPub1,
+        body.light-mode #wrapperPub2 {
+            background-color: #0f172a !important;
+        }
         body.light-mode .bg-stadium-950,
         body.light-mode .bg-stadium-950\/90,
         body.light-mode .bg-stadium-950\/80,
@@ -439,14 +443,14 @@
     <!-- ==================== BANNERS PUBLICITARIOS INFERIORES ==================== -->
     <div class="fixed bottom-0 left-0 right-0 z-30 bg-[#050a14]/95 backdrop-blur-xl border-t border-white/10 py-1.5 px-3">
         <div class="max-w-2xl mx-auto">
-            <div id="contenedorPublicidadesInferiores" class="grid grid-cols-2 gap-2 items-center">
-                <div id="wrapperPub1" class="bg-stadium-900/90 border border-white/10 rounded-xl p-1 text-center h-12 flex items-center justify-center overflow-hidden">
-                    <div id="contenedorPub1" class="w-full transition-opacity duration-500">
+            <div id="contenedorPublicidadesInferiores" class="grid grid-cols-2 gap-2 items-stretch">
+                <div id="wrapperPub1" class="bg-stadium-900/90 border border-white/10 rounded-xl text-center h-12 flex items-center justify-center overflow-hidden">
+                    <div id="contenedorPub1" class="w-full h-full flex items-center justify-center transition-opacity duration-500">
                         <span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 1</span>
                     </div>
                 </div>
-                <div id="wrapperPub2" class="bg-stadium-900/90 border border-white/10 rounded-xl p-1 text-center h-12 flex items-center justify-center overflow-hidden">
-                    <div id="contenedorPub2" class="w-full transition-opacity duration-500">
+                <div id="wrapperPub2" class="bg-stadium-900/90 border border-white/10 rounded-xl text-center h-12 flex items-center justify-center overflow-hidden">
+                    <div id="contenedorPub2" class="w-full h-full flex items-center justify-center transition-opacity duration-500">
                         <span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 2</span>
                     </div>
                 </div>
@@ -3027,15 +3031,15 @@
 
             const renderizarBannerHtml = (anuncio) => {
                 const destino = obtenerDestinoPublicidad(anuncio);
-                const imgHtml = `<img src="${escapeAttr(anuncio.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncio.titulo)}" class="h-10 mx-auto rounded object-contain">`;
+                const imgHtml = `<img src="${escapeAttr(anuncio.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncio.titulo)}" class="w-full h-full object-cover block">`;
                 if (destino.tipo === 'ninguno') {
-                    return `<div class="block w-full text-center">${imgHtml}</div>`;
+                    return `<div class="w-full h-full flex items-center justify-center">${imgHtml}</div>`;
                 }
-                return `<a href="${escapeAttr(destino.url)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center">${imgHtml}</a>`;
+                return `<a href="${escapeAttr(destino.url)}" target="_blank" rel="noopener noreferrer" class="w-full h-full flex items-center justify-center">${imgHtml}</a>`;
             };
 
             if (anuncioPub1 && anuncioPub1.esDoble) {
-                gridContainer.className = "grid grid-cols-1 items-center";
+                gridContainer.className = "grid grid-cols-1 items-stretch";
                 wrapperPub2.style.display = "none";
                 wrapperPub1.style.display = "flex";
                 cont1.innerHTML = renderizarBannerHtml(anuncioPub1);
@@ -3044,7 +3048,7 @@
             }
 
             if (anuncioPub2 && anuncioPub2.esDoble) {
-                gridContainer.className = "grid grid-cols-1 items-center";
+                gridContainer.className = "grid grid-cols-1 items-stretch";
                 wrapperPub1.style.display = "none";
                 wrapperPub2.style.display = "flex";
                 cont2.innerHTML = renderizarBannerHtml(anuncioPub2);
@@ -3052,7 +3056,7 @@
                 return;
             }
 
-            gridContainer.className = "grid grid-cols-2 gap-2 items-center";
+            gridContainer.className = "grid grid-cols-2 gap-2 items-stretch";
             wrapperPub1.style.display = "flex";
             wrapperPub2.style.display = "flex";
 
