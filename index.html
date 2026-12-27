@@ -358,15 +358,12 @@
 
         <!-- SECCIÓN 1: CONVOCATORIAS -->
         <section id="vista-falta-uno">
-            <div class="grid grid-cols-4 gap-1.5 mb-4">
+            <div class="grid grid-cols-3 gap-1.5 mb-4">
                 <button type="button" onclick="setFiltro('Fútbol')" id="filtro-Fútbol" class="filtro-btn bg-emerald-500 text-slate-950 text-xs font-bold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1 shadow-sm">
                     <span>⚽</span> <span class="truncate">Fútbol</span>
                 </button>
                 <button type="button" onclick="setFiltro('Pádel')" id="filtro-Pádel" class="filtro-btn bg-stadium-900 text-slate-300 hover:bg-stadium-800 border border-white/10 text-xs font-semibold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1">
                     <span>🥎</span> <span class="truncate">Pádel</span>
-                </button>
-                <button type="button" onclick="setFiltro('Torneo')" id="filtro-Torneo" class="filtro-btn bg-stadium-900 text-slate-300 hover:bg-stadium-800 border border-white/10 text-xs font-semibold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1">
-                    <span>🏆</span> <span class="truncate">Torneos</span>
                 </button>
                 <button type="button" onclick="setFiltro('Rival')" id="filtro-Rival" class="filtro-btn bg-stadium-900 text-slate-300 hover:bg-stadium-800 border border-white/10 text-xs font-semibold py-2 px-2 rounded-xl transition flex items-center justify-center gap-1">
                     <span>🤝</span> <span class="truncate">Rival</span>
@@ -473,11 +470,10 @@
             <form id="formPartido" onsubmit="guardarPartido(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">¿Qué estás buscando?</label>
-                    <select id="tipoConvocatoria" onchange="toggleCamposTorneo()" class="w-full bg-stadium-950 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition">
+                    <select id="tipoConvocatoria" onchange="toggleCamposConvocatoria()" class="w-full bg-stadium-950 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition">
                         <option value="falta1_futbol">⚽ Falta 1 (para Fútbol)</option>
                         <option value="falta1_padel">🥎 Falta 1 (para Pádel)</option>
                         <option value="rival">🤝 Buscamos Rival / Amistoso</option>
-                        <option value="torneo">🏆 Jugadores para Torneo</option>
                     </select>
                 </div>
 
@@ -1037,7 +1033,7 @@
                     <h3 class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Nuevo Anuncio Pantalla Completa</h3>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre / Título</label>
-                        <input type="text" id="intAdTitle" placeholder="Ej: Promo Torneo Nocturno" required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                        <input type="text" id="intAdTitle" placeholder="Ej: Promo Nocturna" required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-300 mb-1">URL Imagen / GIF</label>
@@ -2207,12 +2203,12 @@
 
         window.abrirModalPartido = () => {
             document.getElementById('fechaPartido').value = obtenerFechaLocalStr();
-            window.toggleCamposTorneo();
+            window.toggleCamposConvocatoria();
             document.getElementById('modalPublicar').classList.remove('hidden');
         };
         window.cerrarModalPartido = () => document.getElementById('modalPublicar').classList.add('hidden');
 
-        window.toggleCamposTorneo = () => {
+        window.toggleCamposConvocatoria = () => {
             const tipo = document.getElementById('tipoConvocatoria').value;
             const labelTexto = document.getElementById('labelLugarTexto');
             const inputLugar = document.getElementById('canchaCustom');
@@ -2233,15 +2229,6 @@
                 campoPuesto.style.display = 'none';
                 ['Fútbol 5', 'Fútbol 7', 'Fútbol 8', 'Fútbol 11', 'Futsal', 'Pádel'].forEach(m => {
                     selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
-                });
-            } else if (tipo === 'torneo') {
-                labelTexto.textContent = "Nombre del Torneo / Competencia";
-                inputLugar.placeholder = "Ej: Torneo Comercial / Club Unión";
-                ['Fútbol 5', 'Fútbol 7', 'Fútbol 8', 'Fútbol 11', 'Futsal', 'Pádel Dobles', 'Pádel Single'].forEach(m => {
-                    selectModalidad.innerHTML += `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`;
-                });
-                ['Cualquier puesto', 'Arquero', 'Defensor', 'Mediocampista', 'Delantero', 'Revés', 'Drive'].forEach(p => {
-                    selectPuesto.innerHTML += `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`;
                 });
             } else if (tipo === 'falta1_futbol') {
                 labelTexto.textContent = "Complejo / Cancha en Sáenz Peña";
@@ -3036,7 +3023,7 @@
 
         window.setFiltro = (filtro) => {
             filtroActual = filtro;
-            ['Fútbol', 'Pádel', 'Torneo', 'Rival'].forEach(f => {
+            ['Fútbol', 'Pádel', 'Rival'].forEach(f => {
                 const btn = document.getElementById(`filtro-${f}`);
                 if (btn) {
                     if (f === filtro) {
@@ -3058,7 +3045,6 @@
                 estado: 'activa',
                 creadorUid: auth?.currentUser?.uid || null,
                 creadorDeviceId: deviceIdActual,
-                esTorneo: tipo === 'torneo',
                 esRival: tipo === 'rival',
                 cancha: document.getElementById('canchaCustom').value.trim(),
                 fecha: document.getElementById('fechaPartido').value,
@@ -3083,15 +3069,15 @@
             const ahora = new Date();
             const hoyLocal = obtenerFechaLocalStr(ahora);
             let vigentes = partidosCache.filter(p => {
+                if (p.esTorneo === true) return false;
                 if (!p.fecha || !p.hora) return true;
                 return new Date(`${p.fecha}T${p.hora}:00`) >= ahora;
             });
 
             let filtrados = vigentes;
-            if (filtroActual === 'Torneo') filtrados = vigentes.filter(p => p.esTorneo === true);
-            else if (filtroActual === 'Rival') filtrados = vigentes.filter(p => p.esRival === true);
-            else if (filtroActual === 'Fútbol') filtrados = vigentes.filter(p => p.modalidad && p.modalidad.includes('Fútbol') && !p.esTorneo && !p.esRival);
-            else if (filtroActual === 'Pádel') filtrados = vigentes.filter(p => p.modalidad && p.modalidad.includes('Pádel') && !p.esTorneo && !p.esRival);
+            if (filtroActual === 'Rival') filtrados = vigentes.filter(p => p.esRival === true);
+            else if (filtroActual === 'Fútbol') filtrados = vigentes.filter(p => p.modalidad && p.modalidad.includes('Fútbol') && !p.esRival);
+            else if (filtroActual === 'Pádel') filtrados = vigentes.filter(p => p.modalidad && p.modalidad.includes('Pádel') && !p.esRival);
 
             if (filtrados.length === 0) {
                 contenedor.innerHTML = `
@@ -3124,10 +3110,6 @@
                     badgeTipo = 'Buscan Rival';
                     badgeTipoClase = 'bg-sky-500/15 text-sky-300 border-sky-500/25';
                     acentoLinea = 'linear-gradient(90deg, rgba(14,165,233,0.85), rgba(56,189,248,0.12))';
-                } else if (p.esTorneo) {
-                    badgeTipo = 'Torneo';
-                    badgeTipoClase = 'bg-amber-500/15 text-amber-300 border-amber-500/25';
-                    acentoLinea = 'linear-gradient(90deg, rgba(245,158,11,0.85), rgba(251,191,36,0.12))';
                 }
 
                 const bloqueCupo = p.esRival
