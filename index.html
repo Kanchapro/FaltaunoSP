@@ -287,7 +287,9 @@
             </div>
 
             <div class="bg-stadium-950 border border-white/10 rounded-2xl p-2.5 flex items-center justify-center min-h-[220px] max-h-[55vh] overflow-hidden">
-                <img id="intersticialImagen" src="https://faltaunosp.kanchapro.app/logo.png" alt="Publicidad" class="max-h-[48vh] w-auto max-w-full rounded-xl object-contain">
+                <a id="intersticialLinkImagen" href="#" target="_blank" rel="noopener noreferrer" class="contents">
+                    <img id="intersticialImagen" src="https://faltaunosp.kanchapro.app/logo.png" alt="Publicidad" class="max-h-[48vh] w-auto max-w-full rounded-xl object-contain cursor-pointer">
+                </a>
             </div>
 
             <div class="mt-3.5 flex items-center gap-2">
@@ -295,8 +297,8 @@
                     Cerrar
                 </button>
                 <a id="intersticialBtnWsp" href="#" target="_blank" rel="noopener noreferrer" class="hidden flex-1 btn-glow text-slate-950 font-extrabold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-                    <span>Consultar</span>
+                    <i id="intersticialIconoAccion" data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span id="intersticialTextoAccion">Consultar</span>
                 </a>
             </div>
         </div>
@@ -938,8 +940,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp</label>
-                            <input type="tel" id="pub1Wsp" placeholder="3644..." required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp (opcional)</label>
+                            <input type="tel" id="pub1Wsp" placeholder="3644..." class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Duración (seg)</label>
@@ -947,8 +949,12 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mensaje predefinido</label>
-                        <input type="text" id="pub1Msg" required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Link Web del Anunciante (si no usa WhatsApp)</label>
+                        <input type="url" id="pub1WebUrl" placeholder="https://www.anunciante.com" class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mensaje predefinido (WhatsApp)</label>
+                        <input type="text" id="pub1Msg" placeholder="¡Hola! Vi su publicidad..." class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                     </div>
                     <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2.5 flex items-center gap-2.5">
                         <input type="checkbox" id="pub1Doble" class="w-4 h-4 accent-emerald-500 rounded">
@@ -972,8 +978,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp</label>
-                            <input type="tel" id="pub2Wsp" placeholder="3644..." required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                            <label class="block text-[11px] font-semibold text-slate-300 mb-1">WhatsApp (opcional)</label>
+                            <input type="tel" id="pub2Wsp" placeholder="3644..." class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Duración (seg)</label>
@@ -981,8 +987,12 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mensaje predefinido</label>
-                        <input type="text" id="pub2Msg" required class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Link Web del Anunciante (si no usa WhatsApp)</label>
+                        <input type="url" id="pub2WebUrl" placeholder="https://www.anunciante.com" class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mensaje predefinido (WhatsApp)</label>
+                        <input type="text" id="pub2Msg" placeholder="¡Hola! Vi su publicidad..." class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                     </div>
                     <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-2.5 flex items-center gap-2.5">
                         <input type="checkbox" id="pub2Doble" class="w-4 h-4 accent-emerald-500 rounded">
@@ -1048,6 +1058,10 @@
                             <label class="block text-[11px] font-semibold text-slate-300 mb-1">Mensaje WhatsApp</label>
                             <input type="text" id="intAdMsg" placeholder="¡Hola! Vi su promo..." class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
                         </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-300 mb-1">Link Web del Anunciante (si no usa WhatsApp)</label>
+                        <input type="url" id="intAdWebUrl" placeholder="https://www.anunciante.com" class="w-full bg-stadium-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white font-mono">
                     </div>
                     <button type="submit" class="w-full btn-glow text-slate-950 font-bold py-2 rounded-xl text-xs transition">Guardar Anuncio Pantalla Completa</button>
                 </form>
@@ -1165,11 +1179,6 @@
             return `${anio}-${mes}-${dia}`;
         }
 
-        function sumarDiasLocalStr(diasOffset, baseDate = new Date()) {
-            const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + diasOffset);
-            return obtenerFechaLocalStr(d);
-        }
-
         function normalizarTelefonoAr(telefonoRaw) {
             const digitos = String(telefonoRaw ?? '').replace(/\D/g, '');
             if (!digitos) return '';
@@ -1183,6 +1192,26 @@
             const telNormalizado = normalizarTelefonoAr(telefonoRaw);
             if (!telNormalizado) return '#';
             return `https://wa.me/${telNormalizado}?text=${encodeURIComponent(mensaje || '')}`;
+        }
+
+        function obtenerDestinoPublicidad(anuncio) {
+            if (!anuncio) return { url: '#', tipo: 'ninguno' };
+
+            const wspUrl = construirUrlWhatsApp(
+                anuncio.whatsapp,
+                anuncio.mensaje || '¡Hola! Vi su publicidad en Falta Uno SP.'
+            );
+            if (wspUrl !== '#') {
+                return { url: wspUrl, tipo: 'whatsapp' };
+            }
+
+            const webRaw = String(anuncio.webUrl || '').trim();
+            if (webRaw) {
+                const webNormalizada = /^https?:\/\//i.test(webRaw) ? webRaw : `https://${webRaw}`;
+                return { url: webNormalizada, tipo: 'web' };
+            }
+
+            return { url: '#', tipo: 'ninguno' };
         }
 
         let ultimoClickTabCanchas = 0;
@@ -1633,8 +1662,6 @@
         let indicePub1 = 0, indicePub2 = 0;
         let timerPub1 = null, timerPub2 = null;
 
-        const hoyStr = obtenerFechaLocalStr();
-
         function mostrarModalIntersticial(anuncioOverride = null) {
             const modal = document.getElementById('modalIntersticial');
             if (!modal) return;
@@ -1648,18 +1675,36 @@
             document.getElementById('intersticialTitulo').textContent = anuncio.titulo || 'Publicidad';
             document.getElementById('intersticialImagen').src = anuncio.imgUrl || LOGO_FALLBACK;
 
+            const destino = obtenerDestinoPublicidad(anuncio);
             const btnWsp = document.getElementById('intersticialBtnWsp');
-            const urlWsp = construirUrlWhatsApp(
-                anuncio.whatsapp,
-                anuncio.mensaje || '¡Hola! Vi su publicidad en Falta Uno SP.'
-            );
-            if (urlWsp !== '#') {
-                btnWsp.href = urlWsp;
+            const linkImg = document.getElementById('intersticialLinkImagen');
+            const iconoAccion = document.getElementById('intersticialIconoAccion');
+            const textoAccion = document.getElementById('intersticialTextoAccion');
+
+            if (destino.tipo !== 'ninguno') {
+                btnWsp.href = destino.url;
                 btnWsp.classList.remove('hidden');
                 btnWsp.classList.add('flex');
+                if (linkImg) {
+                    linkImg.href = destino.url;
+                    linkImg.style.pointerEvents = 'auto';
+                }
+                if (iconoAccion && textoAccion) {
+                    if (destino.tipo === 'whatsapp') {
+                        iconoAccion.setAttribute('data-lucide', 'message-circle');
+                        textoAccion.textContent = 'Consultar';
+                    } else {
+                        iconoAccion.setAttribute('data-lucide', 'external-link');
+                        textoAccion.textContent = 'Visitar Web';
+                    }
+                }
             } else {
                 btnWsp.classList.add('hidden');
                 btnWsp.classList.remove('flex');
+                if (linkImg) {
+                    linkImg.href = '#';
+                    linkImg.style.pointerEvents = 'none';
+                }
             }
 
             modal.classList.remove('hidden');
@@ -1733,6 +1778,7 @@
             const tituloInput = document.getElementById('intAdTitle')?.value.trim();
             const imgInput = document.getElementById('intAdImgUrl')?.value.trim();
             const wspInput = document.getElementById('intAdWsp')?.value.trim();
+            const webInput = document.getElementById('intAdWebUrl')?.value.trim();
             const msgInput = document.getElementById('intAdMsg')?.value.trim();
 
             if (imgInput) {
@@ -1740,6 +1786,7 @@
                     titulo: tituloInput || 'Vista Previa Pantalla Completa',
                     imgUrl: imgInput,
                     whatsapp: wspInput,
+                    webUrl: webInput,
                     mensaje: msgInput
                 });
             } else if (intersticialAdsCache.length) {
@@ -1756,6 +1803,7 @@
                 titulo: document.getElementById('intAdTitle').value.trim(),
                 imgUrl: document.getElementById('intAdImgUrl').value.trim(),
                 whatsapp: document.getElementById('intAdWsp').value.trim().replace(/\D/g, ''),
+                webUrl: document.getElementById('intAdWebUrl').value.trim(),
                 mensaje: document.getElementById('intAdMsg').value.trim(),
                 creadoEn: serverTimestamp()
             };
@@ -1778,18 +1826,23 @@
                 c.innerHTML = `<p class="text-center py-3 text-xs text-slate-500">Sin anuncios pantalla completa.</p>`;
                 return;
             }
-            c.innerHTML = intersticialAdsCache.map(a => `
+            c.innerHTML = intersticialAdsCache.map(a => {
+                const destinoInfo = a.whatsapp
+                    ? `WSP: ${escapeHtml(a.whatsapp)}`
+                    : (a.webUrl ? `Web: ${escapeHtml(a.webUrl)}` : 'Sin enlace');
+                return `
                 <div class="bg-stadium-950 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-10 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
                             <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${a.whatsapp ? `WSP: ${escapeHtml(a.whatsapp)}` : 'Sin enlace WSP'}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${destinoInfo}</p>
                         </div>
                     </div>
                     <button type="button" onclick="eliminarAdIntersticialAdmin('${escapeAttr(a.id)}')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function esCreadorPartido(partido) {
@@ -2723,6 +2776,7 @@
                 titulo: document.getElementById(isPub1 ? 'pub1Title' : 'pub2Title').value.trim(),
                 imgUrl: document.getElementById(isPub1 ? 'pub1ImgUrl' : 'pub2ImgUrl').value.trim(),
                 whatsapp: document.getElementById(isPub1 ? 'pub1Wsp' : 'pub2Wsp').value.trim().replace(/\D/g, ''),
+                webUrl: document.getElementById(isPub1 ? 'pub1WebUrl' : 'pub2WebUrl').value.trim(),
                 mensaje: document.getElementById(isPub1 ? 'pub1Msg' : 'pub2Msg').value.trim(),
                 segundos: parseInt(document.getElementById(isPub1 ? 'pub1Seconds' : 'pub2Seconds').value, 10) || 6,
                 esDoble: document.getElementById(isPub1 ? 'pub1Doble' : 'pub2Doble').checked,
@@ -2852,7 +2906,7 @@
                         <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
                             <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}${a.webUrl ? ' • Web' : ''}</p>
                         </div>
                     </div>
                     <button type="button" onclick="eliminarAdAdmin('${escapeAttr(a.id)}', 'ads_pub1')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
@@ -2869,7 +2923,7 @@
                         <img src="${escapeAttr(a.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(a.titulo)}" class="w-10 h-7 object-cover rounded border border-white/10 shrink-0">
                         <div class="min-w-0">
                             <h4 class="text-xs font-bold text-white truncate">${escapeHtml(a.titulo)}</h4>
-                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}</p>
+                            <p class="text-[10px] text-slate-400 truncate">${Number(a.segundos) || 6}s${a.esDoble ? ' • Doble' : ''}${a.webUrl ? ' • Web' : ''}</p>
                         </div>
                     </div>
                     <button type="button" onclick="eliminarAdAdmin('${escapeAttr(a.id)}', 'ads_pub2')" class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[11px] px-2.5 py-1 rounded-lg font-semibold shrink-0">Eliminar</button>
@@ -2971,12 +3025,20 @@
             let anuncioPub1 = pub1Cache.length ? pub1Cache[indicePub1 % pub1Cache.length] : null;
             let anuncioPub2 = pub2Cache.length ? pub2Cache[indicePub2 % pub2Cache.length] : null;
 
+            const renderizarBannerHtml = (anuncio) => {
+                const destino = obtenerDestinoPublicidad(anuncio);
+                const imgHtml = `<img src="${escapeAttr(anuncio.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncio.titulo)}" class="h-10 mx-auto rounded object-contain">`;
+                if (destino.tipo === 'ninguno') {
+                    return `<div class="block w-full text-center">${imgHtml}</div>`;
+                }
+                return `<a href="${escapeAttr(destino.url)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center">${imgHtml}</a>`;
+            };
+
             if (anuncioPub1 && anuncioPub1.esDoble) {
                 gridContainer.className = "grid grid-cols-1 items-center";
                 wrapperPub2.style.display = "none";
                 wrapperPub1.style.display = "flex";
-                const linkWsp = construirUrlWhatsApp(anuncioPub1.whatsapp, anuncioPub1.mensaje || 'Hola!');
-                cont1.innerHTML = `<a href="${escapeAttr(linkWsp)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub1.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub1.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
+                cont1.innerHTML = renderizarBannerHtml(anuncioPub1);
                 timerPub1 = setTimeout(() => { indicePub1++; actualizarRotacionPublicidades(); }, (Number(anuncioPub1.segundos) || 6) * 1000);
                 return;
             }
@@ -2985,8 +3047,7 @@
                 gridContainer.className = "grid grid-cols-1 items-center";
                 wrapperPub1.style.display = "none";
                 wrapperPub2.style.display = "flex";
-                const linkWsp = construirUrlWhatsApp(anuncioPub2.whatsapp, anuncioPub2.mensaje || 'Hola!');
-                cont2.innerHTML = `<a href="${escapeAttr(linkWsp)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub2.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub2.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
+                cont2.innerHTML = renderizarBannerHtml(anuncioPub2);
                 timerPub2 = setTimeout(() => { indicePub2++; actualizarRotacionPublicidades(); }, (Number(anuncioPub2.segundos) || 6) * 1000);
                 return;
             }
@@ -2995,19 +3056,13 @@
             wrapperPub1.style.display = "flex";
             wrapperPub2.style.display = "flex";
 
-            if (!anuncioPub1) {
-                cont1.innerHTML = `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 1</span>`;
-            } else {
-                const linkWsp1 = construirUrlWhatsApp(anuncioPub1.whatsapp, anuncioPub1.mensaje || 'Hola!');
-                cont1.innerHTML = `<a href="${escapeAttr(linkWsp1)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub1.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub1.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
-            }
+            cont1.innerHTML = anuncioPub1
+                ? renderizarBannerHtml(anuncioPub1)
+                : `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 1</span>`;
 
-            if (!anuncioPub2) {
-                cont2.innerHTML = `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 2</span>`;
-            } else {
-                const linkWsp2 = construirUrlWhatsApp(anuncioPub2.whatsapp, anuncioPub2.mensaje || 'Hola!');
-                cont2.innerHTML = `<a href="${escapeAttr(linkWsp2)}" target="_blank" rel="noopener noreferrer" class="block w-full text-center"><img src="${escapeAttr(anuncioPub2.imgUrl || LOGO_FALLBACK)}" alt="${escapeAttr(anuncioPub2.titulo)}" class="h-10 mx-auto rounded object-contain"></a>`;
-            }
+            cont2.innerHTML = anuncioPub2
+                ? renderizarBannerHtml(anuncioPub2)
+                : `<span class="text-[10px] font-medium text-slate-500 uppercase tracking-wider">Publicidad 2</span>`;
 
             const tiempoMax = Math.max(
                 anuncioPub1 ? (Number(anuncioPub1.segundos) || 6) * 1000 : 6000,
