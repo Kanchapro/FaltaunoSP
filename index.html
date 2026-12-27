@@ -502,10 +502,14 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-300 mb-1">Clima / Estilo del Partido</label>
                     <select id="vibePartido" class="w-full bg-stadium-950 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition">
-                        <option value="🔥 Picante / Por los porotos">🔥 Picante / Por los porotos</option>
-                        <option value="⚡ Recreativo / Por joda">⚡ Recreativo / Por joda</option>
-                        <option value="💪 Entrenamiento / Amistoso">💪 Entrenamiento / Amistoso</option>
-                        <option value="🍻 Previa y Post-partido">🍻 Previa y Post-partido</option>
+                        <option value="🤝 Amistoso">🤝 Amistoso</option>
+                        <option value="🏟️ Por la Cancha">🏟️ Por la Cancha</option>
+                        <option value="🔥 Picante">🔥 Picante</option>
+                        <option value="😂 Por joda">😂 Por joda</option>
+                        <option value="🎉 Diversión">🎉 Diversión</option>
+                        <option value="💪 Entrenamiento">💪 Entrenamiento</option>
+                        <option value="⚡ Recreativo">⚡ Recreativo</option>
+                        <option value="⚔️ Desafío">⚔️ Desafío</option>
                     </select>
                 </div>
 
@@ -1181,6 +1185,25 @@
             const mes = String(dateObj.getMonth() + 1).padStart(2, '0');
             const dia = String(dateObj.getDate()).padStart(2, '0');
             return `${anio}-${mes}-${dia}`;
+        }
+
+        function formatearFechaConvocatoria(fechaStr) {
+            const base = fechaStr || obtenerFechaLocalStr();
+            const partes = base.split('-');
+            if (partes.length !== 3) return base;
+
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            const fechaObj = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+            fechaObj.setHours(0, 0, 0, 0);
+
+            const diffDias = Math.round((fechaObj - hoy) / (1000 * 60 * 60 * 24));
+            const corto = `${partes[2]}/${partes[1]}`;
+
+            if (diffDias === 0) return `Hoy (${corto})`;
+            if (diffDias === 1) return `Mañana (${corto})`;
+            return corto;
         }
 
         function normalizarTelefonoAr(telefonoRaw) {
@@ -3155,8 +3178,7 @@
                 const marcadoCompletoManual = p.estado === 'completo';
                 const completo = marcadoCompletoManual || (!p.esRival && restantes === 0);
                 const esCreador = esCreadorPartido(p);
-                const [, mes, dia] = (p.fecha || hoyLocal).split('-');
-                const fechaFormateada = `${dia}/${mes}`;
+                const fechaFormateada = formatearFechaConvocatoria(p.fecha || hoyLocal);
                 const puestoTexto = formatearPuestoLegible(p.puesto);
                 const vibeTexto = p.vibe || '⚡ Recreativo';
                 const notaTexto = (p.nota || '').trim();
@@ -3173,20 +3195,20 @@
 
                 const bloqueCupo = p.esRival
                     ? `
-                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-sky-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex items-center justify-between gap-2">
+                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-sky-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-extrabold ${completo ? 'text-slate-400' : 'text-sky-300'}">${completo ? 'COMPLETO • ' : '🤝 '}Amistoso • ${escapeHtml(p.modalidad)}</span>
-                            <span class="text-[11px] font-semibold text-slate-300 truncate">${escapeHtml(vibeTexto)}</span>
+                            <span class="text-[11px] font-semibold text-slate-300">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `
                     : `
-                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-emerald-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="bg-stadium-950/90 border ${completo ? 'border-slate-800' : 'border-emerald-500/25'} rounded-xl px-3.5 py-2.5 mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
                                 <span class="px-2.5 py-1 rounded-lg ${completo ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500 text-slate-950'} font-display font-black text-xs tracking-wide shrink-0">
                                     ${completo ? 'COMPLETO' : `FALTA${restantes > 1 ? 'N' : ''} ${restantes}`}
                                 </span>
-                                <span class="text-xs font-extrabold text-white truncate">${escapeHtml(puestoTexto)}</span>
+                                <span class="text-xs font-extrabold text-white break-words">${escapeHtml(puestoTexto)}</span>
                             </div>
-                            <span class="text-[11px] font-semibold text-slate-300 truncate shrink-0">${escapeHtml(vibeTexto)}</span>
+                            <span class="text-[11px] font-semibold text-slate-300">${escapeHtml(vibeTexto)}</span>
                         </div>
                     `;
 
@@ -3248,12 +3270,14 @@
                     ${bloqueCupo}
                     ${bloqueNota}
 
-                    <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                    <div class="pt-2.5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-6 h-6 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-xs shrink-0">👤</span>
-                            <span class="text-xs text-slate-400 truncate"><strong class="text-slate-200 font-bold">${escapeHtml(p.organizador)}</strong></span>
+                            <span class="text-xs text-slate-400 break-words"><strong class="text-slate-200 font-bold">${escapeHtml(p.organizador)}</strong></span>
                         </div>
-                        ${botonesAccion}
+                        <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                            ${botonesAccion}
+                        </div>
                     </div>
                 </article>`;
             }).join('');
